@@ -1,111 +1,95 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { navLinks } from "@/lib/constants";
+import { useEffect, useRef, useState } from "react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
+import { siteConfig } from "@/lib/constants";
+const links = [
+  { label: "Work", href: "/projects" },
+  { label: "About", href: "/about" },
+  { label: "Resume", href: "/resume" },
+];
 
 export function Nav() {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  // Listen on the document, not the header: WebKit does not focus a button on
+  // click, so a keydown handler scoped to the header never sees Escape there.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md">
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link
-          href="/"
-          className="group flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-text transition-colors hover:text-accent"
-        >
-          <span className="alien-dots" aria-hidden>
-            <span />
-            <span />
-            <span />
+    <header className="site-header">
+      <nav className="wrap nav-row" aria-label="Main navigation">
+        <Link className="wordmark" href="/" onClick={() => setOpen(false)}>
+          <span className="brand-mark" aria-hidden>
+            m<span>.</span>
           </span>
           <span>Mali Franzese</span>
         </Link>
-
-        {/* Desktop nav - brass-mono treatment with active indicator */}
-        <ul className="hidden items-center gap-7 md:flex">
-          {navLinks.map(({ label, href }) => {
-            const isActive =
-              href === "/" ? pathname === "/" : pathname.startsWith(href);
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className={`relative font-mono text-[11px] uppercase tracking-[0.22em] transition-colors ${
-                    isActive
-                      ? "text-text"
-                      : "text-text-secondary hover:text-text"
-                  }`}
-                >
-                  {label}
-                  {isActive && (
-                    <span
-                      aria-hidden
-                      className="absolute -bottom-1.5 left-0 right-0 h-px"
-                      style={{
-                        background:
-                          "linear-gradient(90deg, transparent, var(--brass), transparent)",
-                        boxShadow: "0 0 8px rgba(229,168,51,0.5)",
-                      }}
-                    />
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* Mobile hamburger */}
+        <div className="desktop-nav">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={pathname.startsWith(l.href) ? "page" : undefined}
+            >
+              {l.label}
+            </Link>
+          ))}
+          <a className="nav-contact" href={siteConfig.linkedin}>
+            Let&apos;s talk <ArrowUpRight size={16} />
+          </a>
+        </div>
         <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex flex-col gap-1.5 md:hidden"
-          aria-label="Toggle menu"
+          ref={toggle}
+          className="menu-toggle"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-navigation"
+          onClick={() => setOpen(!open)}
         >
-          <span
-            className={`block h-0.5 w-5 bg-text transition-all ${
-              mobileOpen ? "translate-y-2 rotate-45" : ""
-            }`}
-          />
-          <span
-            className={`block h-0.5 w-5 bg-text transition-all ${
-              mobileOpen ? "opacity-0" : ""
-            }`}
-          />
-          <span
-            className={`block h-0.5 w-5 bg-text transition-all ${
-              mobileOpen ? "-translate-y-2 -rotate-45" : ""
-            }`}
-          />
+          {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="border-t border-border bg-bg px-6 py-4 md:hidden">
-          <ul className="flex flex-col gap-4">
-            {navLinks.map(({ label, href }) => {
-              const isActive =
-                href === "/" ? pathname === "/" : pathname.startsWith(href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`font-mono text-[11px] uppercase tracking-[0.22em] transition-colors ${
-                      isActive
-                        ? "text-text"
-                        : "text-text-secondary hover:text-text"
-                    }`}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+      <noscript>
+        <nav className="noscript-nav wrap" aria-label="Menu">
+          {links.map((l) => (
+            <a href={l.href} key={l.href}>
+              {l.label}
+            </a>
+          ))}
+        </nav>
+      </noscript>
+      {open && (
+        <nav
+          className="mobile-nav wrap"
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+        >
+          {links.map((l) => (
+            <Link
+              href={l.href}
+              key={l.href}
+              aria-current={pathname.startsWith(l.href) ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {l.label}
+            </Link>
+          ))}
+          <a href={siteConfig.linkedin}>
+            Let&apos;s talk on LinkedIn <ArrowUpRight size={16} />
+          </a>
+        </nav>
       )}
     </header>
   );

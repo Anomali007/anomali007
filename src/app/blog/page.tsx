@@ -1,92 +1,31 @@
-import type { Metadata } from "next";
-import { Section } from "@/components/section";
-import { WireHero } from "@/components/heroes/wire-hero";
-import { BlogCard } from "@/components/blog-card";
-import { getAllPosts } from "@/lib/mdx";
-
-export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Writing about AI-native development, project breakdowns, and lessons from shipping solo.",
-};
-
-const comingSoonPosts = [
-  {
-    title: "How I Ship: My AI-Native Development Pipeline",
-    excerpt:
-      "A breakdown of the Claude Code workflow, custom slash commands, and safety hooks that let one engineer ship like a team.",
-    tags: ["workflow", "ai", "tooling"],
-  },
-  {
-    title: "Zero to Rust: Building a macOS App with No Experience",
-    excerpt:
-      "What happens when you point Claude Code at a language you've never written and ship a native app anyway.",
-    tags: ["rust", "native", "experiment"],
-  },
-  {
-    title: "3,000 Commits: Solo AI-Assisted Development at Scale",
-    excerpt:
-      "The numbers, the patterns, and the lessons from building full-stack SaaS platforms across 20+ repos with AI pair programming.",
-    tags: ["retrospective", "ai", "velocity"],
-  },
-];
-
-export default function BlogPage() {
-  const posts = getAllPosts();
-
+import Link from "next/link";
+import { caseStudies } from "@/content/case-studies";
+import { pageMetadata } from "@/lib/constants";
+export const metadata = pageMetadata(
+  "Engineering notes",
+  "Implementation decisions and verification notes from Mali Franzese's full-stack and applied-AI work.",
+  "/blog",
+);
+export default function Notes() {
   return (
-    <>
-      <WireHero />
-      <Section>
-      <div className="animate-fade-in-up">
-        {posts.length === 0 ? (
-          <p className="text-text-secondary">No posts yet. Check back soon.</p>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post) => (
-              <BlogCard key={post.slug} post={post} />
-            ))}
-          </div>
-        )}
-
-        {/* Coming Soon */}
-        <div className={posts.length > 0 ? "mt-8" : ""}>
-          <h2 className="mb-4 font-display text-lg font-semibold text-text-secondary">
-            Coming Soon
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {comingSoonPosts.map((post) => (
-              <div
-                key={post.title}
-                className="flex flex-col rounded-xl border border-border bg-surface p-6 opacity-50"
-              >
-                <div className="mb-3">
-                  <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent">
-                    Coming Soon
-                  </span>
-                </div>
-                <h3 className="mb-2 font-display text-lg font-semibold text-text">
-                  {post.title}
-                </h3>
-                <p className="mb-4 flex-1 text-sm leading-relaxed text-text-secondary">
-                  {post.excerpt}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {post.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-text-secondary"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+    <div className="wrap reading-page">
+      <header className="page-heading">
+        <p className="eyebrow">Engineering notes</p>
+        <h1>Decisions behind the software.</h1>
+        <p className="lede">
+          Specific implementation choices, with the evidence and limits
+          alongside them.
+        </p>
+      </header>
+      <div className="archive-list">
+        {caseStudies.map((s) => (
+          <Link href={`/projects/${s.slug}`} key={s.slug}>
+            <p className="eyebrow">{s.title}</p>
+            <h2>{s.headline}</h2>
+            <p>{s.summary}</p>
+          </Link>
+        ))}
       </div>
-    </Section>
-    </>
+    </div>
   );
 }

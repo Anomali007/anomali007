@@ -1,248 +1,107 @@
 import { expect, test } from "@playwright/test";
 
-test("home renders with command-bridge hero (3 panels + event log)", async ({
-  page,
-}) => {
-  const response = await page.goto("/");
-  expect(response?.status()).toBe(200);
-  // The NAME is the entity, not the handle and not the tagline.
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    /Mali Franzese/i,
-  );
-  await expect(page.getByText("I Build Things.")).toBeVisible();
-  // Three monitors + bottom ship log
-  await expect(page.getByText("IN PRODUCTION").first()).toBeVisible();
-  await expect(page.getByText("SHIP LOG").first()).toBeVisible();
+const routes=["/","/projects","/about","/resume","/uses","/blog","/projects/knowmessenger","/projects/token-holder","/projects/mass-lead-connect","/projects/yachttransport-ai","/projects/beat-the-odds","/projects/clawnoly","/projects/tml-cli","/projects/milestorm","/projects/home-team-education","/projects/mecca-gateway","/projects/blah3","/projects/mergereel","/projects/git-tracker","/projects/bto-arcade","/projects/bto-media-kit","/projects/ai-voice-receptionist"];
+const privateContact=/(?:mailto:|tel:|[\w.+-]+@[\w.-]+\.[a-z]{2,}|737[\s().-]*346[\s.-]*4569)/i;
+const retiredClaim=/Anthony Franzese|Kubernetes|Terraform|\bGo\b|C\+\+|\d+[mh] ago|\[ STREAMING \]|pace most teams|under 100 users|50\s?%\s*(reduction|less)|30\s?%\s*(increase|more)|ACQUIRING SIGNAL|SPECIMEN|trusted by/i;
+
+test("claim and contact guards reject their negative controls",()=>{
+  expect(privateContact.test("mailto:person@example.com")).toBe(true);
+  expect(privateContact.test("(737) 346-4569")).toBe(true);
+  expect(retiredClaim.test("50% reduction")).toBe(true);
+  expect(retiredClaim.test("10m ago")).toBe(true);
+  expect(retiredClaim.test("LOADING SPECIMEN WALL")).toBe(true);
+  expect(retiredClaim.test("Repository activity: 1,400+ commits")).toBe(false);
+  expect(privateContact.test("Mali Franzese / TypeScript")).toBe(false);
+  expect(retiredClaim.test("B.S. in progress, expected Dec 2026")).toBe(false);
 });
 
-test.describe("inner pages render with their themed hero (CSS-styled)", () => {
-  test("/projects shows gallery hero with vitrine grid", async ({ page }) => {
-    const response = await page.goto("/projects");
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      /Projects/,
-    );
-    // Vitrines are anchors to project detail pages
-    const vitrines = page.locator('a[href^="/projects/"]');
-    expect(await vitrines.count()).toBeGreaterThan(6);
-  });
-
-  test("/about shows origin-wall timeline waypoints", async ({ page }) => {
-    const response = await page.goto("/about");
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      /Story|About/,
-    );
-    // Timeline waypoint list
-    const waypoints = page.locator("ol li");
-    expect(await waypoints.count()).toBeGreaterThanOrEqual(3);
-  });
-
-  test("/uses shows armory wall with 12 numbered slots", async ({ page }) => {
-    const response = await page.goto("/uses");
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      /Uses/,
-    );
-    // Slot labels are "SLOT · 01" / "SLOT · 02" / ... in the new design
-    const slotLabels = page.getByText(/SLOT · 0\d|SLOT · 1[0-2]/);
-    expect(await slotLabels.count()).toBeGreaterThanOrEqual(8);
-  });
-
-  test("/blog shows wire ribbon + LIVE WIRE panel", async ({ page }) => {
-    const response = await page.goto("/blog");
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      /Blog/,
-    );
-    // Wire hero panel chrome
-    await expect(page.getByText("LIVE WIRE")).toBeVisible();
-    // The version stamp is `hidden sm:block`, so it is desktop-only by design.
-    // Asserting it unconditionally failed on the mobile-safari project - a test
-    // bug that had never surfaced because the runner's port was misconfigured
-    // and the suite was not actually executing.
-    const wide = (page.viewportSize()?.width ?? 0) >= 640;
-    await expect(page.getByText(/WIRE · v2026/)).toBeVisible({
-      visible: wide,
-    });
-  });
+test("all public pages render with canonical metadata and no private contact or retired claims",async({page})=>{
+  for(const path of routes){
+    const response=await page.goto(path);
+    expect(response?.status(),path).toBe(200);
+    await expect(page.locator('main')).toHaveCount(1);
+    await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://anomali007.com${path==="/"?"":path}`);
+    const html=await response!.text();
+    expect(html,path).not.toMatch(privateContact);
+    expect(await page.locator('body').innerText(),path).not.toMatch(retiredClaim);
+    expect(await page.locator('body').innerText(),path).not.toContain('\u2014');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);
+  }
 });
 
-test.describe("renamed + new project slugs render", () => {
-  test("token-holder (renamed from the-wallet) renders", async ({ page }) => {
-    const response = await page.goto("/projects/token-holder");
-    expect(response?.status()).toBe(200);
-    await expect(
-      page.getByRole("heading", { level: 1, name: /Token Holder/ }),
-    ).toBeVisible();
-  });
-
-  test("knowmessenger (new) renders", async ({ page }) => {
-    const response = await page.goto("/projects/knowmessenger");
-    expect(response?.status()).toBe(200);
-    await expect(
-      page.getByRole("heading", { level: 1, name: /KnowMessenger/ }),
-    ).toBeVisible();
-  });
-
-  test("legacy the-wallet slug renders 404 page", async ({ page }) => {
-    await page.goto("/projects/the-wallet", {
-      waitUntil: "networkidle",
-    });
-    // With a custom not-found.tsx + loading.tsx, Next.js streams a 200
-    // initial response but the final rendered UI is the 404 page.
-    await expect(page.getByText(/Out of range/i)).toBeVisible();
-    await expect(page.getByText(/SIGNAL LOST/i)).toBeVisible();
-  });
+test("first screen identifies Mali, roles, resume, and contact",async({page})=>{
+  await page.goto('/');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Mali Franzese.');
+  const intro=page.locator('.intro');
+  await expect(intro.getByRole('link',{name:"Let's talk on LinkedIn"})).toBeInViewport();
+  await expect(intro.getByRole('link',{name:'Resume',exact:true})).toBeInViewport();
+  await expect(intro.getByText('Open to SF & remote roles')).toBeInViewport();
+  expect(await page.locator('#selected-work').evaluate(e=>e.getBoundingClientRect().top)).toBeLessThan(page.viewportSize()!.height);
 });
 
-test.describe("featured projects on home", () => {
-  test("home features MLC, BTO, yacht, Token Holder (NOT blah3)", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    // Featured set still lives lower on the home page (under the hero)
-    const featuredSection = page
-      .locator("section")
-      .filter({ hasText: "What I've Built" });
-
-    await expect(
-      featuredSection.getByRole("heading", { name: "MASS Lead Connect" }),
-    ).toBeVisible();
-    // blah3 must NOT be in the featured set anymore
-    await expect(
-      featuredSection.getByRole("heading", { name: "blah3" }),
-    ).toHaveCount(0);
-  });
+test("navigation, filters, and source details are usable",async({page})=>{
+  await page.goto('/');
+  if(page.viewportSize()!.width<700){
+    await page.getByRole('button',{name:'Open menu'}).click();
+    await expect(page.getByRole('button',{name:'Close menu'})).toHaveAttribute('aria-expanded','true');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button',{name:'Open menu'})).toBeFocused();
+    await page.getByRole('button',{name:'Open menu'}).click();
+    await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Work',exact:true}).click();
+  }else{await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Work',exact:true}).click();}
+  await expect(page).toHaveURL(/\/projects$/);
+  await page.getByRole('navigation',{name:'Filter projects'}).getByRole('link',{name:'Client work',exact:true}).click();
+  await expect(page.locator('.directory-row')).toHaveCount(3);
+  await page.goto('/projects/knowmessenger');
+  await page.locator('summary').click();
+  await expect(page.getByText('src/lib/account/stores.ts',{exact:true})).toBeVisible();
 });
 
-test.describe("refreshed metrics", () => {
-  test("home hero shows command-bridge data + no stale 960 number", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await expect(page.locator("body")).not.toContainText(
-      "960+ commits across 22",
-    );
-    // Featured shipping shows portfolio project names (not internal repo paths)
-    const inProduction = page
-      .locator("section")
-      .filter({ hasText: "IN PRODUCTION" });
-    await expect(
-      inProduction.getByText("MASS Lead Connect", { exact: true }).first(),
-    ).toBeVisible();
-    await expect(
-      inProduction.getByText("Token Holder", { exact: true }).first(),
-    ).toBeVisible();
-  });
-
-  test("about page shows 3,000+ commits", async ({ page }) => {
-    await page.goto("/about");
-    await expect(page.locator("body")).toContainText("3,000+");
-    await expect(page.locator("body")).not.toContainText(
-      "960+ commits across 22",
-    );
-  });
+test("education is pending and the resume is downloadable",async({page,request})=>{
+  await page.goto('/resume');
+  await expect(page.locator('main')).toContainText('in progress, expected Dec 2026');
+  await expect(page.getByRole('link',{name:'Download PDF'})).toHaveAttribute('href','/Mali-Franzese-Resume.pdf');
+  await expect(page.locator('main')).not.toContainText(/B\.S\.[^.]*\b(conferred|graduated|completed)\b/i);
+  const response=await request.get('/Mali-Franzese-Resume.pdf');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/pdf');
+  expect((await response.body()).subarray(0,4).toString()).toBe('%PDF');
 });
 
-/**
- * Claim guards.
- *
- * These are not feature tests. Each one pins a specific claim that was wrong on
- * the live site and would contradict Mali in a recruiter screen if it came
- * back. They are cheap and they fail loudly, which is the only reason a content
- * fix survives the next content pass.
- */
-test.describe("claim guards", () => {
-  const PAGES = [
-    "/",
-    "/about",
-    "/projects",
-    "/projects/ai-voice-receptionist",
-    "/projects/beat-the-odds",
-    "/projects/mass-lead-connect",
-  ];
+test("primary images load without browser exceptions",async({page})=>{
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');
+  for(const image of await page.locator('main img').all()){
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(()=>image.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);
+  }
+  expect(errors).toEqual([]);
+});
 
-  test("the retired ~50% / ~30% voice metric appears nowhere", async ({
-    page,
-  }) => {
-    for (const path of PAGES) {
-      await page.goto(path);
-      const body = await page.locator("body").innerText();
-      expect(
-        body,
-        `retired call-handling metric resurfaced on ${path}`,
-      ).not.toMatch(/50\s?%\s*(reduction|less)|call handling ~?50/i);
-      expect(body, `retired bookings metric resurfaced on ${path}`).not.toMatch(
-        /30\s?%\s*(increase|more)|bookings ~?30/i,
-      );
-    }
-  });
+test("primary content remains visible without JavaScript",async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false});
+  const page=await context.newPage();
+  await page.goto(process.env.BASE_URL||'http://localhost:3001');
+  await expect(page.getByRole('heading',{name:'KnowMessenger',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Mali Franzese.',exact:true})).toBeVisible();
+  await context.close();
+  const mobile=await browser.newContext({javaScriptEnabled:false,viewport:{width:400,height:860}});
+  const mobilePage=await mobile.newPage();
+  await mobilePage.goto(process.env.BASE_URL||'http://localhost:3001');
+  for(const name of ['Work','About','Resume']){
+    await expect(mobilePage.locator('header').getByRole('link',{name,exact:true})).toBeVisible();
+  }
+  await mobile.close();
+});
 
-  test("Anthony Franzese never appears (it is his late uncle)", async ({
-    page,
-  }) => {
-    for (const path of PAGES) {
-      await page.goto(path);
-      await expect(page.locator("body"), path).not.toContainText(
-        "Anthony Franzese",
-      );
-    }
-  });
+test("unknown projects are real 404s",async({page})=>{
+ const response=await page.goto('/projects/does-not-exist');
+ expect(response?.status()).toBe(404);
+ await expect(page.getByRole('heading',{name:'Page not found.'})).toBeVisible();
+});
 
-  test("Beat The Odds carries the current title, not the drifted ones", async ({
-    page,
-  }) => {
-    await page.goto("/projects/beat-the-odds");
-    const body = await page.locator("body").innerText();
-    expect(body).toContain("Co-Founder & CTO");
-    expect(body).not.toMatch(/lead engineer/i);
-    expect(body).not.toMatch(/Chief Information Officer|\bCIO\b/);
-    expect(body).not.toMatch(/Lead Full-Stack/i);
-  });
-
-  test("MASS Lab is dated 2017, never 2019 (locked by Mali 2026-08-24)", async ({ page }) => {
-    await page.goto("/about");
-    const body = await page.locator("body").innerText();
-    expect(body).toContain("2017");
-    expect(body).not.toContain("2019");
-  });
-
-  test("shipped-but-unsold products state their zero out loud", async ({
-    page,
-  }) => {
-    await page.goto("/projects/beat-the-odds");
-    await expect(page.getByText("What this does not claim")).toBeVisible();
-    await expect(page.locator("body")).toContainText("no revenue");
-
-    await page.goto("/projects/mass-lead-connect");
-    await expect(page.getByText("What this does not claim")).toBeVisible();
-    await expect(page.locator("body")).toContainText("delivered zero times");
-  });
-
-  test("the hero ship log is dated rather than pretending to be live", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const body = await page.locator("body").innerText();
-    // The old panel rendered "10m ago" / "1h ago" against invented PR hashes.
-    expect(body).not.toMatch(/\d+[mh] ago/);
-    expect(body).not.toContain("[ STREAMING ]");
-    // Real, dated, sourced events.
-    expect(body).toContain("2026-06-18");
-    expect(body).toContain("2026-08-10");
-  });
-
-  test("every page exposes a skip link and a main landmark", async ({
-    page,
-  }) => {
-    for (const path of PAGES) {
-      await page.goto(path);
-      await expect(page.locator("a.skip-link"), path).toHaveAttribute(
-        "href",
-        "#main",
-      );
-      await expect(page.locator("main#main"), path).toHaveCount(1);
-    }
-  });
+test("retired essays forward to their relevant current pages",async({page})=>{
+ await page.goto('/blog/token-holder-trust-fabric');
+ await expect(page).toHaveURL(/\/projects\/token-holder$/);
 });

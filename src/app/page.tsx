@@ -1,323 +1,222 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Section } from "@/components/section";
-import { ProjectCard } from "@/components/project-card";
-import { BlogCard } from "@/components/blog-card";
-import { AnimateOnScroll } from "@/components/animate-on-scroll";
-import { CommandBridgeHero } from "@/components/heroes/command-bridge-hero";
-import { HexagonGrid } from "@/components/atmosphere";
-import { projects } from "@/content/projects";
-import { getAllPosts } from "@/lib/mdx";
-
-const featured = projects.filter((p) =>
-  [
-    "MASS Lead Connect",
-    "Beat The Odds",
-    "yachttransport.ai",
-    "Token Holder",
-  ].includes(p.title),
-);
-
-const CURRENTLY = [
-  {
-    emoji: "🎙️",
-    line: (
-      <>
-        Building <span className="text-amber-200">MASS Lead Connect</span> -
-        AI voice receptionist SaaS, and the Operations Map engagement on top
-        of it
-      </>
-    ),
-  },
-  {
-    emoji: "🎰",
-    line: (
-      <>
-        Running architecture and delivery at{" "}
-        <span className="text-amber-200">Beat The Odds</span> - live in
-        production since June
-      </>
-    ),
-  },
-  {
-    emoji: "🔐",
-    line: (
-      <>
-        Shipping <span className="text-amber-200">Token Holder</span> - identity
-        &amp; audit fabric for AI agents
-      </>
-    ),
-  },
-  {
-    emoji: "📚",
-    line: (
-      <>
-        Building <span className="text-amber-200">KnowMessenger</span> -
-        opinionated personal-knowledge workspace
-      </>
-    ),
-  },
-  {
-    emoji: "🎓",
-    line: "Studying Cybersecurity & Information Assurance at WGU",
-  },
-  {
-    emoji: "🦀",
-    line: "Exploring Rust and native desktop development",
-  },
-  {
-    emoji: "✍️",
-    line: "Writing about AI-native development workflows",
-  },
-];
-
-function SectionHeader({
-  kicker,
-  title,
-  subtitle,
-}: {
-  kicker: string;
-  title: string;
-  subtitle?: string;
-}) {
-  return (
-    <header className="mb-8">
-      <div className="mb-3 flex items-center gap-3">
-        <span className="alien-dots" aria-hidden>
-          <span />
-          <span />
-          <span />
-        </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-amber-500/80">
-          {kicker}
-        </span>
-        <span className="h-px flex-1 bg-gradient-to-r from-amber-500/40 via-amber-500/15 to-transparent" />
-      </div>
-      <h2 className="font-display text-2xl font-bold uppercase tracking-[0.04em] text-[#fff5eb] sm:text-3xl">
-        {title}
-      </h2>
-      {subtitle && (
-        <p className="mt-2 max-w-2xl text-sm text-amber-200/65">{subtitle}</p>
-      )}
-    </header>
-  );
-}
+import { ArrowDown, ArrowUpRight, FileDown } from "lucide-react";
+import { siteConfig } from "@/lib/constants";
+import { caseStudies } from "@/content/case-studies";
 
 export default function Home() {
-  const posts = getAllPosts().slice(0, 3);
-
   return (
     <>
-      {/* Hero - Command Bridge */}
-      <CommandBridgeHero />
-
-      {/* Everything below the hero lives inside the same bridge atmosphere */}
-      <div className="bridge-atmosphere relative">
-        <HexagonGrid opacity={0.035} className="z-0" />
-
-        {/* GitHub Contribution Graph */}
-        <Section>
-          <AnimateOnScroll>
-            <SectionHeader
-              kicker="SIGNAL"
-              title="Shipping Velocity"
-              subtitle="GitHub activity over the last year."
-            />
-            <div className="overflow-hidden border border-amber-500/25 bg-[#050505]/85 p-6 backdrop-blur-sm">
-              <div className="mb-4 flex items-center justify-between border-b border-amber-500/15 pb-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-500/85">
-                  GH · @Anomali007
-                </span>
-                <span className="flex gap-1">
-                  <span className="h-1 w-1 rounded-full bg-amber-500/20" />
-                  <span className="h-1 w-1 rounded-full bg-amber-500/20" />
-                  <span className="h-1 w-1 animate-pulse rounded-full bg-amber-500/60" />
-                </span>
-              </div>
-              <a
-                href="https://github.com/Anomali007"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="https://ghchart.rshah.org/f59e0b/Anomali007"
-                  alt="Mali Franzese's GitHub contribution graph"
-                  className="mx-auto w-full max-w-3xl opacity-80 transition-opacity hover:opacity-100"
-                />
+      <section className="intro wrap" aria-labelledby="intro-title">
+        <div className="intro-top">
+          <p className="eyebrow">Full-stack / Applied AI</p>
+          <p className="availability">
+            <span /> Open to SF &amp; remote roles
+          </p>
+        </div>
+        <h1 id="intro-title">
+          Mali Franzese<span className="name-dot">.</span>
+        </h1>
+        <div className="intro-bottom">
+          <p className="intro-copy">
+            I build the product.
+            <br />
+            <span>And the checks that make it trustworthy.</span>
+          </p>
+          <div className="intro-detail">
+            <p>
+              TypeScript, React, Python, and AWS.
+              <br />
+              From multi-tenant applications to tools for AI agents, I work
+              across implementation, testing, and deployment.
+            </p>
+            <div className="actions">
+              <a className="button primary" href={siteConfig.linkedin}>
+                Let&apos;s talk on LinkedIn <ArrowUpRight size={17} />
+              </a>
+              <a className="text-link" href="/resume">
+                <FileDown size={17} /> Resume
               </a>
             </div>
-          </AnimateOnScroll>
-        </Section>
-
-        {/* Featured Projects */}
-        <Section>
-          <AnimateOnScroll>
-            <SectionHeader
-              kicker="SPECIMEN WALL"
-              title="What I've Built"
-              subtitle="A few highlights from the portfolio."
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              {featured.map((project) => (
-                <ProjectCard key={project.title} project={project} />
-              ))}
-            </div>
-            <div className="mt-6">
-              <Link
-                href="/projects"
-                className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500/85 transition-colors hover:text-amber-300"
-              >
-                View all projects →
-              </Link>
-            </div>
-          </AnimateOnScroll>
-        </Section>
-
-        {/* Currently */}
-        <Section>
-          <AnimateOnScroll>
-            <SectionHeader kicker="STATUS" title="Currently" />
-            <div
-              className="relative overflow-hidden border border-amber-500/25 bg-[#050505]/85 p-6 backdrop-blur-sm sm:p-8"
-              style={{
-                boxShadow:
-                  "0 0 24px rgba(245,158,11,0.04), inset 0 0 24px rgba(0,0,0,0.7)",
-              }}
-            >
-              <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between border-b border-amber-500/15 bg-amber-500/5 px-3 py-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-500/85">
-                  ACTIVE THREADS
+          </div>
+        </div>
+        <a className="work-jump" href="#selected-work">
+          Selected engineering work <ArrowDown size={16} />
+        </a>
+      </section>
+      <section
+        id="selected-work"
+        className="work-section"
+        aria-label="Selected engineering work"
+      >
+        {caseStudies.map((study, i) => (
+          <article
+            className={`work-feature work-${study.slug}`}
+            key={study.slug}
+          >
+            <div className="wrap">
+              <div className="work-heading">
+                <span className="eyebrow">
+                  0{i + 1} / {study.discipline}
                 </span>
-                <span className="flex gap-1">
-                  <span className="h-1 w-1 rounded-full bg-amber-500/20" />
-                  <span className="h-1 w-1 rounded-full bg-amber-500/20" />
-                  <span className="h-1 w-1 animate-pulse rounded-full bg-amber-500/60" />
-                </span>
+                <span className="status-label">{study.status}</span>
               </div>
-              <ul className="mt-6 grid gap-3 text-sm text-amber-200/75 sm:grid-cols-2">
-                {CURRENTLY.map((row, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center text-base">
-                      {row.emoji}
-                    </span>
-                    <span className="leading-relaxed">{row.line}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
-            </div>
-          </AnimateOnScroll>
-        </Section>
-
-        {/* Latest Writing */}
-        {posts.length > 0 && (
-          <Section>
-            <AnimateOnScroll>
-              <SectionHeader
-                kicker="LIVE WIRE"
-                title="Latest Writing"
-                subtitle="Notes on building, shipping, and the AI-native workflow."
-              />
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {posts.map((post) => (
-                  <BlogCard key={post.slug} post={post} />
-                ))}
-              </div>
-              <div className="mt-6">
-                <Link
-                  href="/blog"
-                  className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500/85 transition-colors hover:text-amber-300"
-                >
-                  All posts →
-                </Link>
-              </div>
-            </AnimateOnScroll>
-          </Section>
-        )}
-
-        {/* Quick Bio */}
-        <Section>
-          <AnimateOnScroll>
-            <SectionHeader kicker="OPERATOR" title="About Me" />
-            <div
-              className="relative overflow-hidden border border-amber-500/25 bg-[#050505]/85 backdrop-blur-sm"
-              style={{
-                boxShadow:
-                  "0 0 24px rgba(245,158,11,0.04), inset 0 0 24px rgba(0,0,0,0.7)",
-              }}
-            >
-              {/* Panel chrome */}
-              <div className="flex items-center justify-between border-b border-amber-500/15 bg-amber-500/5 px-4 py-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-500/85">
-                  OPERATOR · 001
-                </span>
-                <span className="flex gap-1">
-                  <span className="h-1 w-1 rounded-full bg-amber-500/20" />
-                  <span className="h-1 w-1 rounded-full bg-amber-500/20" />
-                  <span className="h-1 w-1 animate-pulse rounded-full bg-amber-500/60" />
-                </span>
-              </div>
-
-              <div className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-10">
-                {/* Framed portrait */}
-                <div
-                  className="relative h-32 w-32 shrink-0 overflow-hidden border border-amber-500/35 sm:h-40 sm:w-40"
-                  style={{
-                    boxShadow:
-                      "0 0 18px rgba(245,158,11,0.08), inset 0 0 12px rgba(0,0,0,0.6)",
-                  }}
-                >
-                  <Image
-                    src="/images/profile.jpg"
-                    alt="Mali Franzese"
-                    fill
-                    sizes="(max-width: 640px) 128px, 160px"
-                    className="object-cover"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      backgroundImage:
-                        "linear-gradient(rgba(0,0,0,0) 50%, rgba(0,0,0,0.18) 50%)",
-                      backgroundSize: "100% 4px",
-                      opacity: 0.4,
-                    }}
-                  />
-                  <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-amber-500/20" />
-                </div>
-
+              <div className="work-summary">
                 <div>
-                  <p className="mb-6 max-w-2xl text-sm leading-relaxed text-amber-200/75 sm:text-base">
-                    I&apos;m Mali Franzese - Founder-Engineer at{" "}
-                    <a
-                      href="https://themasslab.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-amber-400 transition-colors hover:text-amber-300"
-                    >
-                      The MASS Lab
-                    </a>
-                    , based in Central Texas. I ship full-stack production
-                    platforms at a pace most teams can&apos;t match, using
-                    AI-native development workflows I&apos;ve been refining
-                    for years.
-                  </p>
-                  <Link
-                    href="/about"
-                    className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500/85 transition-colors hover:text-amber-300"
-                  >
-                    Read more →
+                  <h2>
+                    <Link href={`/projects/${study.slug}`}>
+                      {study.title} <ArrowUpRight aria-hidden size={28} />
+                    </Link>
+                  </h2>
+                  <p className="work-deck">{study.headline}</p>
+                </div>
+                <div className="work-rationale">
+                  <p>{study.summary}</p>
+                  <Link className="text-link" href={`/projects/${study.slug}`}>
+                    Read the engineering case study <ArrowUpRight size={16} />
                   </Link>
                 </div>
               </div>
-
-              <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
+              <Link
+                className="work-image-link"
+                href={`/projects/${study.slug}`}
+                aria-label={`Read ${study.title} case study`}
+              >
+                <Image
+                  src={`/images/work/${study.slug}.jpg`}
+                  alt={study.imageAlt}
+                  width={1440}
+                  height={960}
+                  sizes="(max-width: 1200px) 94vw, 1160px"
+                  className="work-image"
+                  priority={i === 0}
+                />
+              </Link>
+              <div className="image-caption">
+                <span>Public product page / captured 2026-09-12</span>
+                <span>{study.stack.join(" / ")}</span>
+              </div>
             </div>
-          </AnimateOnScroll>
-        </Section>
-      </div>
+          </article>
+        ))}
+      </section>
+      <section className="wrap section-space" aria-labelledby="more-work">
+        <div className="section-title">
+          <div>
+            <p className="eyebrow">Across the stack</p>
+            <h2 id="more-work">More work worth a conversation.</h2>
+          </div>
+          <Link className="text-link" href="/projects">
+            All projects <ArrowUpRight size={16} />
+          </Link>
+        </div>
+        <div className="project-lines">
+          {[
+            [
+              "yachttransport-ai",
+              "yachttransport.ai",
+              "Client delivery",
+              "Quoting, quote sharing, and booking workflows for Allied Yacht Transport.",
+            ],
+            [
+              "clawnoly",
+              "Clawnoly",
+              "Agent tooling",
+              "A desktop workspace for coordinating coding agents and human decisions.",
+            ],
+            [
+              "beat-the-odds",
+              "Beat The Odds",
+              "Full-stack systems",
+              "Web and kiosk workflows, shared packages, and AWS deployment tooling.",
+            ],
+          ].map(([slug, title, label, desc]) => (
+            <Link
+              className="project-line"
+              href={`/projects/${slug}`}
+              key={slug}
+            >
+              <span className="eyebrow">{label}</span>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+              <ArrowUpRight size={22} aria-hidden />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section className="method-band">
+        <div className="wrap method-grid">
+          <div>
+            <p className="eyebrow">How I work</p>
+            <h2>
+              A green check needs
+              <br />a good reason.
+            </h2>
+            <p>
+              I build with coding agents. I own the review, the decisions, and
+              the verification.
+            </p>
+          </div>
+          <ol className="method-list">
+            <li>
+              <span>01</span>
+              <div>
+                <h3>Define the boundary.</h3>
+                <p>
+                  What may the system read, change, or infer? Make those limits
+                  part of the implementation.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <h3>Prove the check can fail.</h3>
+                <p>
+                  Use negative controls and inspect the artifact the test
+                  actually reaches.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <h3>Follow the behavior through.</h3>
+                <p>
+                  Trace the request across the UI, API, identity layer, and
+                  deployment. Record what was observed.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section className="wrap contact-section" id="contact">
+        <div>
+          <p className="eyebrow">The next chapter</p>
+          <h2>Let&apos;s build with a team.</h2>
+          <p>
+            I&apos;m looking for full-stack, forward-deployed, and applied-AI
+            engineering roles. Based in San Antonio, open to San Francisco
+            relocation and remote work.
+          </p>
+          <div className="actions">
+            <a className="button primary" href={siteConfig.linkedin}>
+              Connect on LinkedIn <ArrowUpRight size={17} />
+            </a>
+            <Link className="text-link" href="/about">
+              More about me <ArrowUpRight size={16} />
+            </Link>
+          </div>
+        </div>
+        <Image
+          src="/images/profile.jpg"
+          alt="Mali Franzese"
+          width={160}
+          height={160}
+          className="portrait"
+        />
+      </section>
     </>
   );
 }

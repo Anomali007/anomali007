@@ -1,65 +1,79 @@
-import type { Metadata } from "next";
-import { Section } from "@/components/section";
-import { GalleryHero } from "@/components/heroes/gallery-hero";
-import { ProjectCard } from "@/components/project-card";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { projects } from "@/content/projects";
-
-export const metadata: Metadata = {
-  title: "Projects",
-  description:
-    "SaaS platforms, developer tools, and open source projects built by Mali Franzese - Founder-Engineer at The MASS Lab, shipping production software end-to-end.",
-};
-
+import { pageMetadata } from "@/lib/constants";
+export const metadata = pageMetadata(
+  "Engineering work",
+  "Selected full-stack, applied-AI, and developer-tooling projects by Mali Franzese. Implementation decisions and verification evidence.",
+  "/projects",
+);
 const categories = [
-  { key: "all", label: "All" },
-  { key: "saas", label: "SaaS Platforms" },
-  { key: "tools", label: "Developer Tools" },
-  { key: "client", label: "Client Work" },
-  { key: "game", label: "Games" },
-  { key: "opensource", label: "Open Source" },
-] as const;
-
-export default async function ProjectsPage({
+  ["all", "All work"],
+  ["saas", "Applications"],
+  ["tools", "Developer tools"],
+  ["client", "Client work"],
+  ["opensource", "Open source"],
+  ["game", "Games"],
+];
+const status = {
+  live: "Deployed",
+  beta: "Private beta",
+  completed: "Built / delivered",
+  building: "In development",
+};
+export default async function Projects({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category } = await searchParams;
-  const active = category || "all";
-  const filtered =
-    active === "all"
-      ? projects
-      : projects.filter((p) => p.category === active);
-
+  const active = categories.some(([key]) => key === category)
+    ? category
+    : "all";
+  const filtered = projects.filter(
+    (p) => active === "all" || p.category === active,
+  );
   return (
-    <>
-      <GalleryHero />
-      <Section>
-      <div className="animate-fade-in-up">
-        {/* Category filters */}
-        <div className="mb-8 flex flex-wrap gap-2">
-          {categories.map(({ key, label }) => (
-            <a
-              key={key}
-              href={key === "all" ? "/projects" : `/projects?category=${key}`}
-              className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                active === key
-                  ? "border-accent bg-accent/10 text-accent"
-                  : "border-border text-text-secondary hover:border-border-light hover:text-text"
-              }`}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((project) => (
-            <ProjectCard key={project.title} project={project} />
-          ))}
-        </div>
+    <div className="wrap reading-page">
+      <header className="page-heading">
+        <p className="eyebrow">Selected work + project archive</p>
+        <h1>Engineering, made inspectable.</h1>
+        <p className="lede">
+          The product, the decision, and the evidence behind it.
+        </p>
+      </header>
+      <nav className="project-filters" aria-label="Filter projects">
+        {categories.map(([key, label]) => (
+          <Link
+            key={key}
+            href={key === "all" ? "/projects" : `/projects?category=${key}`}
+            aria-current={key === active ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="project-directory">
+        {filtered.map((p) => (
+          <Link
+            className="directory-row"
+            href={`/projects/${p.slug}`}
+            key={p.slug}
+          >
+            <div>
+              <span className="eyebrow">
+                {p.category} / {status[p.status]}
+              </span>
+              <h2>{p.title}</h2>
+            </div>
+            <div>
+              <p>{p.description}</p>
+              <p className="stack-line">{p.techStack.join(" / ")}</p>
+            </div>
+            <ArrowUpRight size={22} aria-hidden />
+          </Link>
+        ))}
       </div>
-    </Section>
-    </>
+    </div>
   );
 }

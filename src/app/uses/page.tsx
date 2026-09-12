@@ -1,135 +1,60 @@
-import type { Metadata } from "next";
-import { Section } from "@/components/section";
-import { ArmoryHero } from "@/components/heroes/armory-hero";
-
-export const metadata: Metadata = {
-  title: "Uses",
-  description:
-    "The tools, stack, and AI-native development setup I use to ship production software.",
-};
-
-type UsesItem = {
-  name: string;
-  detail?: string;
-};
-
-type UsesSection = {
-  title: string;
-  items: UsesItem[];
-};
-
-const uses: UsesSection[] = [
-  {
-    title: "Editor & AI Tools",
-    items: [
-      {
-        name: "Claude Code",
-        detail:
-          "Primary development tool - 6+ months of daily use, high weekly volume",
-      },
-      { name: "Cursor", detail: "AI-native code editor" },
-      { name: "VS Code", detail: "Fallback and specific workflows" },
-      {
-        name: "GitHub Copilot",
-        detail: "Used since early 2023, inline completions",
-      },
-    ],
-  },
-  {
-    title: "AI Development Platform",
-    items: [
-      {
-        name: "11 slash commands",
-        detail:
-          "/ship, /security-review, /performance-review, /next-issue, and more",
-      },
-      {
-        name: "6 specialized agents",
-        detail: "Task-specific agents for different parts of the workflow",
-      },
-      {
-        name: "4 safety hooks",
-        detail:
-          "pre_bash_guard, post_write_secret_scan, auto-format, stop_summary",
-      },
-      {
-        name: "Repo playbooks",
-        detail: "Standardization across all projects",
-      },
-    ],
-  },
-  {
-    title: "Stack",
-    items: [
-      {
-        name: "Frontend",
-        detail: "React, Next.js, TypeScript, Tailwind, shadcn/ui",
-      },
-      {
-        name: "Backend",
-        detail: "Node.js, tRPC, Python, FastAPI, Serverless",
-      },
-      {
-        name: "Cloud",
-        detail:
-          "AWS (Lambda, API Gateway, RDS, S3, Cognito, SES), SST v3, Vercel",
-      },
-      {
-        name: "Data",
-        detail: "PostgreSQL, DynamoDB, Prisma, Drizzle ORM",
-      },
-      {
-        name: "Auth",
-        detail: "Cognito, OAuth2/OIDC, RBAC patterns",
-      },
-    ],
-  },
-  {
-    title: "Infrastructure & DevOps",
-    items: [
-      { name: "SST v3", detail: "Pulumi-based Infrastructure as Code" },
-      { name: "GitHub Actions", detail: "CI/CD pipelines" },
-      { name: "Multi-account AWS", detail: "dev/qa/prod environments" },
-      { name: "OIDC keyless auth", detail: "No static credentials in CI" },
-      { name: "Docker", detail: "Containerized services and local dev" },
-    ],
-  },
+import Link from "next/link";
+import { pageMetadata } from "@/lib/constants";
+export const metadata = pageMetadata(
+  "Stack and workflow",
+  "Mali Franzese's working stack: TypeScript, JavaScript, Python, React, Next.js, Node.js, AWS, and verification tooling.",
+  "/uses",
+);
+const groups = [
+  ["Languages", "TypeScript, JavaScript, Python, SQL, Bash"],
+  ["Product interfaces", "React, Next.js, React Native / Expo, Tailwind CSS"],
+  [
+    "APIs and data",
+    "Node.js, FastAPI, REST, GraphQL, tRPC, PostgreSQL, DynamoDB, Prisma",
+  ],
+  ["Infrastructure", "AWS, SST, Vercel, Docker, GitHub Actions, CodeBuild"],
+  [
+    "AI integration",
+    "OpenAI and Anthropic APIs, AWS Bedrock, Vercel AI SDK, MCP, Vapi",
+  ],
+  [
+    "Identity and verification",
+    "OAuth2 / OIDC, Cognito, RBAC, Playwright, unit and integration tests, negative controls",
+  ],
 ];
-
-export default function UsesPage() {
+export default function Uses() {
   return (
-    <>
-      <ArmoryHero />
-      <Section>
-      <div className="animate-fade-in-up max-w-3xl">
-        <div className="space-y-12">
-          {uses.map((section) => (
-            <div key={section.title}>
-              <h2 className="mb-6 font-display text-xl font-semibold text-text">
-                {section.title}
-              </h2>
-              <div className="space-y-4">
-                {section.items.map((item) => (
-                  <div
-                    key={item.name}
-                    className="flex flex-col gap-1 rounded-lg border border-border bg-surface px-5 py-4 sm:flex-row sm:items-baseline sm:gap-4"
-                  >
-                    <span className="font-medium text-text shrink-0">
-                      {item.name}
-                    </span>
-                    {item.detail && (
-                      <span className="text-sm text-text-secondary">
-                        {item.detail}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="wrap reading-page">
+      <header className="page-heading">
+        <p className="eyebrow">Stack + workflow</p>
+        <h1>Tools in service of the work.</h1>
+        <p className="lede">
+          TypeScript is my primary language. I work across product interfaces,
+          APIs, infrastructure, and AI integrations.
+        </p>
+      </header>
+      <div className="prose">
+        {groups.map(([title, text]) => (
+          <section key={title}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </section>
+        ))}
+        <section>
+          <h2>AI-assisted engineering</h2>
+          <p>
+            I use Claude Code and Codex, with explicit task boundaries,
+            implementation review, and tests. Clawnoly and the tml CLI are tools
+            I built to support that workflow.
+          </p>
+          <p>
+            I have also worked in Rust through the Tauri and Axum components in
+            Token Holder and Clawnoly. That is project experience, not a claim
+            of core fluency.
+          </p>
+          <Link href="/projects/clawnoly">Read about Clawnoly</Link>
+        </section>
       </div>
-    </Section>
-    </>
+    </div>
   );
 }
