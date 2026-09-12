@@ -48,9 +48,8 @@ export default function Uses() {
             I built to support that workflow.
           </p>
           <p>
-            I have also worked in Rust through the Tauri and Axum components in
-            Token Holder and Clawnoly. That is project experience, not a claim
-            of core fluency.
+            Token Holder and Clawnoly include Rust components built with Tauri
+            and Axum.
           </p>
           <Link href="/projects/clawnoly">Read about Clawnoly</Link>
         </section>

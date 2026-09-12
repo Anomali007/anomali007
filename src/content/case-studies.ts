@@ -1,99 +1,134 @@
+export type FlowStep = { label: string; detail: string };
+
 export type CaseStudy = {
   slug: string;
   title: string;
+  formerly?: string;
   discipline: string;
-  status: string;
+  stage: string;
   headline: string;
   summary: string;
   stack: string[];
-  imageAlt: string;
   role: string;
-  problem: string;
-  decision: string;
-  verification: string;
-  scope: string;
-  sourceFiles: string[];
+  /** The failure this work guards against, stated first. */
+  risk: string;
+  riskContext: string;
+  approach: string[];
+  verified: string[];
+  limits: string[];
+  flowTitle: string;
+  flow: FlowStep[];
 };
 
+// Plain-language descriptions only. The source repositories are private:
+// no code, test names, file paths, links, or PR numbers belong here.
 export const caseStudies: CaseStudy[] = [
   {
     slug: "knowmessenger",
     title: "KnowMessenger",
     discipline: "Product engineering + AI",
-    status: "Web app deployed",
+    stage: "Deployed",
     headline: "AI over personal data. Privacy in the implementation.",
     summary:
-      "An AI workspace for notes and files, with tenant-scoped access. Account export and deletion share one inventory so the two operations cannot silently disagree about what an account owns.",
+      "An AI workspace for notes and files. Account export and deletion work from one shared inventory, and every data store has to report what happened to it.",
     stack: ["Next.js", "TypeScript", "Bedrock", "DynamoDB"],
-    imageAlt: "KnowMessenger public website captured on 2026-09-12",
-    role: "Product architecture, full-stack implementation, identity integration, and verification with AI-assisted development.",
-    problem:
-      "An AI workspace accumulates more than messages: uploaded files, attachments, account records, and export artifacts. Separate lists for export and deletion can drift. The export feature can even create a file that the deletion feature forgets.",
-    decision:
-      "Use one shared account-store registry for both operations. Every family receives an explicit outcome, with a count contract against the registry. Keep cloud-inaccessible desktop history and retained operator audit records visible in the disclosure rather than claiming the operation reaches them.",
-    verification:
-      "The repository contains export and deletion tests that check inventory coverage, S3-backed artifacts, partial failures, and disclosed exclusions. Adding a family requires both consumers to account for it. The checks target what is visited and returned, not just whether the request reports success.",
-    scope:
-      "The web application is deployed. This case study concerns its account data handling, not an App Store release or a claim of adoption. Cloud operations do not reach all local desktop history; retained operator audit records have separate handling.",
-    sourceFiles: [
-      "src/lib/account/stores.ts",
-      "src/lib/account/export.ts",
-      "src/lib/account/delete.ts",
-      "src/lib/account/export.test.ts",
-      "src/lib/account/delete.test.ts",
+    role: "Product architecture, full-stack implementation, identity integration, and verification, with AI-assisted development.",
+    risk: "An account export can quietly miss a data store, and a deletion can leave behind the very file the export created, while both report success.",
+    riskContext:
+      "An AI workspace holds more than messages: uploaded files, attachments, account records, and export bundles. When export and deletion keep separate lists, the lists drift.",
+    approach: [
+      "One shared inventory of account data stores drives both export and deletion. Adding a store means both paths must handle it.",
+      "Every store reports an explicit status. A store that could not be read is reported as skipped or failed, never as empty.",
+      "The response lists what the operation cannot reach, such as history kept only on a desktop device, instead of implying full coverage.",
+    ],
+    verified: [
+      "Tests confirm every store in the inventory is visited exactly once, and that a store missing from a run marks the whole run incomplete.",
+      "Deletion tests seed data, then confirm it is gone afterwards, including stored files, while another account's data stays untouched.",
+      "A negative control confirms that with nothing seeded, stores report empty rather than deleted, so the check can fail.",
+      "Error messages are checked to make sure cloud account identifiers are redacted before they reach an export.",
+    ],
+    limits: [
+      "Cloud operations cannot reach history stored only on a desktop device. The response says so.",
+      "Operator audit records are kept under separate handling and are disclosed rather than deleted.",
+    ],
+    flowTitle: "Export and deletion share one inventory",
+    flow: [
+      { label: "Inventory", detail: "Every account data store, listed once" },
+      { label: "Export or delete", detail: "Both walk the same list" },
+      { label: "Per-store status", detail: "Unread is never reported as empty" },
+      { label: "Count check", detail: "Outcomes must match the inventory" },
     ],
   },
   {
     slug: "token-holder",
     title: "Token Holder",
     discipline: "Security + agent infrastructure",
-    status: "Desktop + service implementation",
+    stage: "Private alpha",
     headline: "An agent gets a scope. The database enforces it.",
     summary:
-      "A data-access and audit layer for AI agents. Tenant isolation is tested below the application query layer, and audit exports carry signatures for tamper-evident verification.",
+      "A data-access and audit layer for AI agents. PostgreSQL enforces tenant isolation itself, and audit exports are hash-chained and signed.",
     stack: ["TypeScript", "Rust / Axum", "PostgreSQL", "Tauri"],
-    imageAlt: "Token Holder public website captured on 2026-09-12",
     role: "Architecture and AI-assisted implementation across the desktop wallet, service API, tenant isolation, and audit tooling.",
-    problem:
-      "Application queries can filter by tenant and still leave the database vulnerable to an unscoped query. Audit logs also need a clear integrity model: a valid signature is not proof that the entire history was never replaced.",
-    decision:
-      "Enforce tenant boundaries with PostgreSQL row-level security and a scoped database role. Test with queries that intentionally omit tenant filters. Build hash-chained audit records and signed exports, while keeping the verification claim explicitly tamper-evident.",
-    verification:
-      "The database integration test creates tenant data, queries through a non-bypass role, and checks that an unscoped SELECT returns only the selected tenant. It also checks behavior without a tenant scope. Audit export code includes signature and chain verification. Database tests require a configured PostgreSQL instance.",
-    scope:
-      "Desktop and hosted-service components are implemented; the public website describes the product. This is not a claim of commercial adoption. A rewritten and re-signed history requires an independently pinned prior head to detect. Rust is part of this project's implementation, not a claim of core language fluency.",
-    sourceFiles: [
-      "apps/desktop/src-tauri/src/rls.rs",
-      "apps/desktop/src-tauri/tests/postgres_rls_enforce.rs",
-      "apps/desktop/src-tauri/src/audit.rs",
-      "apps/desktop/src-tauri/src/audit_export.rs",
+    risk: "An application can filter every query by tenant and still leak another tenant's rows the first time one query forgets the filter.",
+    riskContext:
+      "Audit logs carry a second risk: a valid signature on an export says nothing about whether rows were edited before it was signed.",
+    approach: [
+      "PostgreSQL row-level security is forced on tenant tables, so the database filters rows even when a query has no tenant condition.",
+      "The application connects as a role that cannot bypass those policies. With no tenant set, queries return nothing.",
+      "Each audit record includes the hash of the record before it. Exports are signed with a per-tenant Ed25519 key and can be checked with the public key alone.",
+    ],
+    verified: [
+      "An integration test runs the real storage code as a non-superuser role and sends a query with no tenant filter. Only the scoped tenant's rows may come back.",
+      "The same test confirms that with no tenant set, the query returns no rows at all.",
+      "If no test database is configured, that test stops with an error instead of quietly skipping, so a missing database cannot look like a pass.",
+      "Tests confirm that editing a row in an exported bundle, or presenting a mismatched signature, fails verification.",
+    ],
+    limits: [
+      "The audit trail is tamper-evident, not proof of history. Someone holding the signing key could rewrite and re-sign the whole log; catching that requires a chain head recorded somewhere else beforehand.",
+      "Records written before chaining was introduced are reported as outside the chain.",
+    ],
+    flowTitle: "A request, from scope to audit record",
+    flow: [
+      { label: "Agent request", detail: "Arrives with an authenticated identity" },
+      { label: "Tenant scope", detail: "Set on the database session" },
+      { label: "Row-level security", detail: "The database filters, not the query" },
+      { label: "Audit record", detail: "Hash-chained, exported with a signature" },
     ],
   },
   {
     slug: "mass-lead-connect",
-    title: "MASS Lead Connect",
+    title: "MASS Lab Connect",
+    formerly: "MASS Lead Connect",
     discipline: "Applied AI + workflow engineering",
-    status: "Platform deployed / workflow built",
-    headline: "From interviews to a process map, with evidence attached.",
+    stage: "Deployed",
+    headline: "Staff interviews become a process map, and every finding keeps its source.",
     summary:
-      "Multi-tenant communications software with an Operations Map workflow. The assembly layer carries attributed observations forward; a human makes the causal judgment.",
+      "Multi-tenant communications and onboarding software with an Operations Map workflow. Findings stay attached to the person who said them; a human makes the causal call.",
     stack: ["TypeScript", "Next.js", "AWS / SST", "Telnyx"],
-    imageAlt: "MASS Lab Connect public website captured on 2026-09-12",
     role: "Architecture and implementation across the application, interview workflow, structured assembly, and deployment.",
-    problem:
-      "A polished AI report can obscure missing evidence or turn an observation into an unsupported causal claim. Combining several interviews also risks losing who said what and whether a scan actually processed any input.",
-    decision:
-      "Separate extraction, merging, gap detection, and process-map rendering. Carry cross-seat observations as quotes with attribution. Return scan counts alongside the result so an empty finding can be distinguished from a scan that never reached usable material. Reserve causal interpretation for human synthesis.",
-    verification:
-      "The assembly modules expose the intermediate structures rather than returning only prose. The causal-lead implementation preserves attribution and reports textsScanned and seatTokens. Repository tests cover interview intake, assembly, and review behavior against structured fixtures.",
-    scope:
-      "The platform is deployed and the Operations Map workflow has been exercised with fictional practice data. No customer delivery, revenue, or business-impact result is claimed for that workflow.",
-    sourceFiles: [
-      "packages/@mlc/core/src/operations-map/causal-leads.ts",
-      "packages/@mlc/core/src/operations-map/merge.ts",
-      "packages/@mlc/core/src/operations-map/gaps.ts",
-      "packages/@mlc/core/src/operations-map/mermaid.ts",
-      "packages/@mlc/core/src/operations-map/__tests__/operations-map.test.ts",
+    risk: "Merging several interviews into one polished report can lose who said what, and a scan that never ran can look exactly like one that found nothing.",
+    riskContext:
+      "An AI summary also tempts a leap from an observation to a cause that no one actually established.",
+    approach: [
+      "Extraction, merging, gap detection, and map rendering are separate steps, each with structured output that can be inspected.",
+      "When one person describes a problem in someone else's role, the statement goes to a human reviewer as a direct quote with attribution. Nothing is paraphrased or labeled as a cause.",
+      "The scan returns how much text it read alongside its results, so \"no findings\" and \"nothing scanned\" look different.",
+    ],
+    verified: [
+      "A positive control reproduces a known cross-role finding from a practice run.",
+      "Negative controls confirm that describing your own role does not produce a lead, and that a scan unable to match anything is distinguishable from a clean one.",
+      "Tests confirm a missing number stays missing and is never turned into zero.",
+    ],
+    limits: [
+      "The Operations Map workflow has been exercised with fictional practice interviews.",
+      "Causal interpretation is deliberately left to a person reviewing the quotes.",
+    ],
+    flowTitle: "From interviews to a reviewed map",
+    flow: [
+      { label: "Interviews", detail: "One structured record per role" },
+      { label: "Merge + gaps", detail: "Separate, inspectable steps" },
+      { label: "Quoted leads", detail: "Attributed, with the scan count" },
+      { label: "Human review", detail: "A person decides what is causal" },
     ],
   },
 ];

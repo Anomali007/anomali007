@@ -3,15 +3,16 @@
 > Full-stack engineer building applications and tools for AI agents. Open to San Francisco and remote full-stack, forward-deployed, and applied-AI engineering roles.
 
 Core stack: TypeScript, JavaScript, Python, React, Next.js, Node.js, AWS, PostgreSQL, DynamoDB.
-AI-assisted development with implementation review and verification. Rust appears in specific Tauri/Axum projects, not as a core language-fluency claim.
+AI-assisted development with implementation review and verification. Rust appears only in specific Tauri/Axum projects (Token Holder, Clawnoly).
 B.S. Cybersecurity & Information Assurance at Western Governors University is in progress, expected Dec 2026.
 The MASS Lab engineering work dates from 2019; company formation in 2017 is separate. Beat The Odds role dates from January 2024.
-Project implementation and deployment do not establish adoption, revenue, or business impact. No such metrics are claimed.
+No adoption, revenue, or business-impact figures are claimed for any project.
 
 ## Work
+- [yachttransport.ai](https://anomali007.com/projects/yachttransport-ai): client work for Allied Yacht Transport; lead architect of the quoting and booking platform.
 - [KnowMessenger](https://anomali007.com/projects/knowmessenger): shared inventory for account export and deletion.
 - [Token Holder](https://anomali007.com/projects/token-holder): tenant isolation and tamper-evident audit exports.
-- [MASS Lead Connect](https://anomali007.com/projects/mass-lead-connect): structured interview assembly and human causal judgment.
+- [MASS Lab Connect](https://anomali007.com/projects/mass-lead-connect) (formerly MASS Lead Connect): structured interview assembly with attributed findings and human causal judgment.
 - [All work](https://anomali007.com/projects)
 - [About](https://anomali007.com/about)
 - [Resume](https://anomali007.com/resume)

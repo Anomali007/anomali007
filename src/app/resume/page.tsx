@@ -59,7 +59,7 @@ export default function Resume() {
               account-store inventory coordinates export and deletion.
             </li>
             <li>
-              Built MASS Lead Connect communications and onboarding software
+              Built MASS Lab Connect communications and onboarding software
               with membership provisioning, role mapping, event-driven retries,
               and structured interview assembly.
             </li>
@@ -101,10 +101,16 @@ export default function Resume() {
             <h3>Inter-Con Security Systems / Junior Software Engineer</h3>
             <time>Jun 2021 - Apr 2022</time>
           </div>
-          <p>
-            Python serverless APIs on AWS (Lambda, DynamoDB) for mobile patrol
-            operations.
-          </p>
+          <ul>
+            <li>
+              Built Python APIs with FastAPI, plus Python serverless APIs on AWS
+              (Lambda, DynamoDB), supporting patrol operations.
+            </li>
+            <li>
+              Built Flutter mobile features used by patrol officers in the
+              field.
+            </li>
+          </ul>
         </section>
         <section>
           <h2>Selected tooling</h2>
@@ -152,7 +158,7 @@ export default function Resume() {
           </p>
           <p>
             <strong>Hack Reactor:</strong> Advanced Software Engineering
-            Immersive, Los Angeles, 2018.
+            Immersive, Los Angeles, Sep 2018 - Apr 2019.
           </p>
           <p>
             <strong>Arizona State University:</strong> Electrical Engineering

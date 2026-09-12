@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { projects } from "@/content/projects";
+import { categoryLabels, projects, type Project } from "@/content/projects";
 import { pageMetadata } from "@/lib/constants";
 export const metadata = pageMetadata(
   "Engineering work",
@@ -9,18 +9,44 @@ export const metadata = pageMetadata(
 );
 const categories = [
   ["all", "All work"],
+  ["client", "Client work"],
   ["saas", "Applications"],
   ["tools", "Developer tools"],
-  ["client", "Client work"],
   ["opensource", "Open source"],
   ["game", "Games"],
 ];
-const status = {
-  live: "Deployed",
-  beta: "Private beta",
-  completed: "Built / delivered",
-  building: "In development",
-};
+
+function Rows({ items, offset = 0 }: { items: Project[]; offset?: number }) {
+  return (
+    <div className="project-directory">
+      {items.map((p, i) => (
+        <Link
+          className="directory-row"
+          href={`/projects/${p.slug}`}
+          key={p.slug}
+        >
+          <div>
+            <span className="eyebrow">
+              <span className="row-index">
+                {String(offset + i + 1).padStart(2, "0")}
+              </span>{" "}
+              {p.stage.startsWith(categoryLabels[p.category])
+                ? p.stage
+                : `${categoryLabels[p.category]} / ${p.stage}`}
+            </span>
+            <h2>{p.title}</h2>
+          </div>
+          <div>
+            <p>{p.description}</p>
+            <p className="stack-line">{p.techStack.join(" / ")}</p>
+          </div>
+          <ArrowUpRight size={22} aria-hidden />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export default async function Projects({
   searchParams,
 }: {
@@ -33,13 +59,16 @@ export default async function Projects({
   const filtered = projects.filter(
     (p) => active === "all" || p.category === active,
   );
+  const current = filtered.filter((p) => !p.archived);
+  const archive = filtered.filter((p) => p.archived);
   return (
     <div className="wrap reading-page">
       <header className="page-heading">
         <p className="eyebrow">Selected work + project archive</p>
         <h1>Engineering, made inspectable.</h1>
         <p className="lede">
-          The product, the decision, and the evidence behind it.
+          Client work and shipped products first. The product, the decision,
+          and the evidence behind it.
         </p>
       </header>
       <nav className="project-filters" aria-label="Filter projects">
@@ -53,27 +82,14 @@ export default async function Projects({
           </Link>
         ))}
       </nav>
-      <div className="project-directory">
-        {filtered.map((p) => (
-          <Link
-            className="directory-row"
-            href={`/projects/${p.slug}`}
-            key={p.slug}
-          >
-            <div>
-              <span className="eyebrow">
-                {p.category} / {status[p.status]}
-              </span>
-              <h2>{p.title}</h2>
-            </div>
-            <div>
-              <p>{p.description}</p>
-              <p className="stack-line">{p.techStack.join(" / ")}</p>
-            </div>
-            <ArrowUpRight size={22} aria-hidden />
-          </Link>
-        ))}
-      </div>
+      <Rows items={current} />
+      {archive.length > 0 && (
+        <section className="archive-group" aria-labelledby="archive-title">
+          <p className="eyebrow">Archive</p>
+          <h2 id="archive-title">Earlier and smaller projects.</h2>
+          <Rows items={archive} offset={current.length} />
+        </section>
+      )}
     </div>
   );
 }

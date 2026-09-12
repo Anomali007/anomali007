@@ -1,9 +1,9 @@
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { projects } from "@/content/projects";
+import { categoryLabels, projects } from "@/content/projects";
 import { caseStudies } from "@/content/case-studies";
+import { FlowPlate } from "@/components/flow-plate";
 import { pageMetadata, siteConfig } from "@/lib/constants";
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -26,7 +26,8 @@ export default async function ProjectPage({
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
-  const study = caseStudies.find((p) => p.slug === slug);
+  const studyIndex = caseStudies.findIndex((p) => p.slug === slug);
+  const study = studyIndex >= 0 ? caseStudies[studyIndex] : undefined;
   return (
     <article className="wrap reading-page case-page">
       <Link className="text-link back-link" href="/projects">
@@ -34,16 +35,13 @@ export default async function ProjectPage({
       </Link>
       <header className="page-heading">
         <p className="eyebrow">
-          {study?.discipline || project.category} /{" "}
-          {study?.status ||
-            {
-              live: "Deployed",
-              beta: "Private beta",
-              completed: "Built / delivered",
-              building: "In development",
-            }[project.status]}
+          {study?.discipline || categoryLabels[project.category]}
+          <span className="status-label inline">{project.stage}</span>
         </p>
         <h1>{project.title}</h1>
+        {study?.formerly && (
+          <p className="formerly">Formerly {study.formerly}</p>
+        )}
         <p className="lede">{study?.headline || project.description}</p>
         <p className="stack-line">{project.techStack.join(" / ")}</p>
         <div className="actions">
@@ -59,64 +57,59 @@ export default async function ProjectPage({
           )}
         </div>
       </header>
-      {study && (
-        <figure className="case-image">
-          <Image
-            src={`/images/work/${slug}.jpg`}
-            alt={study.imageAlt}
-            width={1440}
-            height={960}
-            sizes="(max-width: 1200px) 94vw, 1160px"
-            priority
-          />
-          <figcaption>
-            Public product page, captured 2026-09-12. The implementation
-            discussed below lives in a private repository.
-          </figcaption>
-        </figure>
-      )}
       {study ? (
-        <div className="case-body">
-          <div className="case-meta">
-            <p className="eyebrow">My role</p>
-            <p>{study.role}</p>
-            <p className="eyebrow">Source review</p>
-            <p>2026-09-12</p>
+        <>
+          <FlowPlate
+            index={studyIndex + 1}
+            title={study.flowTitle}
+            steps={study.flow}
+          />
+          <div className="case-body">
+            <dl className="case-meta">
+              <dt className="eyebrow">Role</dt>
+              <dd>{study.role}</dd>
+              <dt className="eyebrow">Stack</dt>
+              <dd>{study.stack.join(", ")}</dd>
+              <dt className="eyebrow">Stage</dt>
+              <dd>{study.stage}</dd>
+            </dl>
+            <div className="prose">
+              <section>
+                <h2>What could silently go wrong</h2>
+                <p className="risk-statement">{study.risk}</p>
+                <p>{study.riskContext}</p>
+              </section>
+              <section>
+                <h2>The approach</h2>
+                <ul>
+                  {study.approach.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+              <section>
+                <h2>How it is verified</h2>
+                <ul>
+                  {study.verified.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+              <section>
+                <h2>Limits</h2>
+                <ul>
+                  {study.limits.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p className="source-note">
+                  The source repository is private. I can walk through the
+                  implementation in conversation.
+                </p>
+              </section>
+            </div>
           </div>
-          <div className="prose">
-            <section>
-              <h2>The problem</h2>
-              <p>{study.problem}</p>
-            </section>
-            <section>
-              <h2>The engineering decision</h2>
-              <p>{study.decision}</p>
-            </section>
-            <section>
-              <h2>How it is checked</h2>
-              <p>{study.verification}</p>
-            </section>
-            <section>
-              <h2>Scope and limits</h2>
-              <p>{study.scope}</p>
-            </section>
-            <details className="source-details">
-              <summary>Implementation references</summary>
-              <p>
-                Private repository paths reviewed for this case study. These
-                identify the implementation and test code, not a claim that
-                every integration test was rerun for this portfolio.
-              </p>
-              <ul>
-                {study.sourceFiles.map((file) => (
-                  <li key={file}>
-                    <code>{file}</code>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </div>
-        </div>
+        </>
       ) : (
         <div className="prose case-prose">
           {project.longDescription.split("\n\n").map((p) => (
@@ -132,14 +125,11 @@ export default async function ProjectPage({
               </ul>
             </>
           )}
-          <h2>Scope and status</h2>
-          <p>{project.limits}</p>
         </div>
       )}
       {project.metrics && (
         <p className="historical-metric">
-          Repository activity: {project.metrics}. Verified 2026-09-11 across
-          refs; an activity measure, not a quality or adoption metric.
+          Repository activity: {project.metrics} (counted 2026-09-11).
         </p>
       )}
       <section className="case-contact">

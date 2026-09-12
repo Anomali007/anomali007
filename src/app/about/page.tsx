@@ -13,7 +13,7 @@ export default function About() {
       <header className="page-heading">
         <p className="eyebrow">About</p>
         <h1>
-          An engineer who follows
+          An engineer who follows{" "}
           <br />
           the whole request.
         </h1>
@@ -105,8 +105,8 @@ export default function About() {
               <h2>Inter-Con Security Systems</h2>
               <p>Junior Software Engineer</p>
               <p>
-                Python serverless APIs on AWS Lambda and DynamoDB for mobile
-                patrol operations.
+                FastAPI and Python serverless APIs on AWS Lambda and DynamoDB,
+                plus Flutter mobile features for patrol officers in the field.
               </p>
             </div>
           </li>
@@ -118,17 +118,21 @@ export default function About() {
         <p>Western Governors University / In progress, expected Dec 2026</p>
         <p>
           Hack Reactor / Advanced Software Engineering Immersive, Los Angeles
+          / Sep 2018 - Apr 2019
         </p>
         <p>Arizona State University / Electrical Engineering coursework</p>
       </section>
       <section className="section-space prose">
         <h2>Code, context, and verification.</h2>
         <p>
-          Much of this work lives in private repositories. The case studies
-          distinguish implemented behavior, deployment, and commercial outcomes.
-          They include specific source files and the boundaries of the
-          verification. I can discuss the implementation and walk through work
-          I&apos;m permitted to share.
+          Much of this work lives in private repositories, so the case studies
+          describe what is verified in plain language, along with the limits.
+          I can walk through the implementation in conversation.
+        </p>
+        <p className="honesty-line">
+          A note on claims: this site describes what I built and the stage it
+          is at. It does not claim users, revenue, or business impact for any
+          project.
         </p>
         <Link className="text-link" href="/projects">
           Explore the work <ArrowUpRight size={16} />

@@ -3,53 +3,60 @@ import { caseStudies } from "./case-studies";
 export type Project = {
   slug: string;
   title: string;
-  emoji: string;
   description: string;
   longDescription: string;
   highlights: string[];
   techStack: string[];
-  status: "live" | "beta" | "completed" | "building";
+  /** Neutral stage label shown instead of per-project disclaimers. */
+  stage: string;
   category: "saas" | "tools" | "client" | "opensource" | "game";
+  archived?: boolean;
   url?: string;
   repoUrl?: string;
-  evidence?: { date: string; fact: string }[];
   metrics?: string;
-  limits?: string;
-  embed?: { type: "iframe" | "image"; src: string };
 };
 
-export const projects: Project[] = [
-  ...caseStudies.map(
-    (s): Project => ({
-      slug: s.slug,
-      title: s.title,
-      emoji: "",
-      description: s.summary,
-      longDescription: s.problem,
-      highlights: [s.decision],
-      techStack: s.stack,
-      status: s.slug === "token-holder" ? "building" : "live",
-      category: s.slug === "token-holder" ? "tools" : "saas",
-      url:
-        s.slug === "knowmessenger"
-          ? "https://knowmessenger.com"
-          : s.slug === "token-holder"
-            ? "https://tokenholder.io"
-            : "https://masslabconnect.com",
-      limits: s.scope,
-      ...(s.slug === "mass-lead-connect"
-        ? { metrics: "1,100+ commits" }
+export const categoryLabels: Record<Project["category"], string> = {
+  saas: "Application",
+  tools: "Developer tool",
+  client: "Client work",
+  opensource: "Open source",
+  game: "Game",
+};
+
+const study = (slug: string): Project => {
+  const s = caseStudies.find((c) => c.slug === slug)!;
+  return {
+    slug: s.slug,
+    title: s.title,
+    description: s.summary,
+    longDescription: s.riskContext,
+    highlights: s.approach,
+    techStack: s.stack,
+    stage: s.stage,
+    category: s.slug === "token-holder" ? "tools" : "saas",
+    url:
+      s.slug === "knowmessenger"
+        ? "https://knowmessenger.com"
         : s.slug === "token-holder"
-          ? { metrics: "159+ commits across the ecosystem" }
-          : {}),
-    }),
-  ),
+          ? "https://tokenholder.io"
+          : "https://masslabconnect.com",
+    ...(s.slug === "mass-lead-connect"
+      ? { metrics: "1,100+ commits" }
+      : s.slug === "token-holder"
+        ? { metrics: "159+ commits across the ecosystem" }
+        : {}),
+  };
+};
+
+// Order: client work and strongest shipped work first, then the rest,
+// then the archive. Every slug stays routable.
+export const projects: Project[] = [
   {
     slug: "yachttransport-ai",
     title: "yachttransport.ai",
-    emoji: "",
     category: "client",
-    status: "completed",
+    stage: "Client work, handed off",
     description:
       "Quoting and booking software for Allied Yacht Transport, from a working voice-AI demo to role-based operational workflows.",
     longDescription:
@@ -61,38 +68,83 @@ export const projects: Project[] = [
       "Role-based operations and admin dashboards",
       "Database migrations and documented delivery",
     ],
-    limits:
-      "Client implementation and handoff. No booking-volume, revenue, or efficiency metric is claimed.",
+  },
+  {
+    slug: "ai-voice-receptionist",
+    title: "AI Voice Receptionist",
+    category: "client",
+    stage: "Client work, deployed",
+    description:
+      "Vapi-based inbound call handling, lead qualification, and appointment routing for a service business.",
+    longDescription:
+      "Built and deployed a voice receptionist integration using Vapi and a real-time speech-to-text, language-model, and text-to-speech pipeline. The implementation handles inbound calls, qualification, and appointment routing for a service business.",
+    techStack: ["Vapi", "Voice APIs", "Webhooks"],
+    highlights: [
+      "Inbound call handling",
+      "Lead qualification",
+      "Appointment routing",
+    ],
+  },
+  study("knowmessenger"),
+  study("token-holder"),
+  study("mass-lead-connect"),
+  {
+    slug: "milestorm",
+    title: "Milestorm.io",
+    category: "client",
+    stage: "Client work, private beta",
+    description:
+      "Supply-chain project management software with multi-tenant authentication, milestones, and reporting.",
+    longDescription:
+      "Delivered a supply-chain project management application to private beta. The work covered authentication, project and milestone tracking, reporting views, and schema deployment. The engagement concluded with a documented handoff.",
+    techStack: ["TypeScript", "Next.js", "PostgreSQL"],
+    highlights: [
+      "Multi-tenant authentication",
+      "Project and milestone tracking",
+      "Documented handoff",
+    ],
   },
   {
     slug: "clawnoly",
     title: "Clawnoly",
-    emoji: "",
     category: "tools",
-    status: "completed",
+    stage: "Internal tool, daily use",
     description:
       "A desktop workspace for coding agents, with MCP coordination, persistent sessions, and a human decision queue.",
     longDescription:
-      "Clawnoly groups terminal sessions in a React and Tauri desktop app. An Axum service and MCP tools let agents spawn, stream, and send messages, while decisions requiring a person enter a dedicated queue.\n\nI built and use it as internal tooling across repositories. The interface brings agent activity and human review into the same workspace.",
+      "Clawnoly groups terminal sessions in a React and Tauri desktop app. An Axum service and MCP tools let agents spawn, stream, and send messages, while decisions requiring a person enter a dedicated queue.\n\nI built it and use it across repositories. The interface brings agent activity and human review into the same workspace.",
     techStack: ["React", "TypeScript", "Tauri", "Rust / Axum", "MCP", "SQLite"],
     highlights: [
       "Agent spawn, stream, and messaging through MCP",
       "Human decision queue",
       "Persistent desktop terminal sessions",
     ],
-    limits:
-      "Internal tooling. No external adoption is claimed. Rust is part of this AI-assisted implementation, not a core-fluency claim.",
+  },
+  {
+    slug: "tml-cli",
+    title: "tml CLI",
+    category: "tools",
+    stage: "Internal tool, daily use",
+    description:
+      "AWS authentication and account tooling with machine-readable status and explicit handling of unknown session state.",
+    longDescription:
+      "The tml CLI is internal tooling for scoped AWS SSO login, account provisioning, and management commands. Its JSON status distinguishes usable, expired, and unknown session states so an automated caller can decide what to do next.\n\nThe implementation checks account identity and profile targets instead of trusting a profile name alone.",
+    techStack: ["TypeScript", "Node.js", "AWS SSO", "CLI"],
+    highlights: [
+      "Machine-readable JSON and documented exit codes",
+      "Explicit unknown state for session usability",
+      "Account and organization boundary checks",
+    ],
   },
   {
     slug: "beat-the-odds",
     title: "Beat The Odds",
-    emoji: "",
     category: "saas",
-    status: "live",
+    stage: "Deployed",
     description:
       "Fantasy sports software with web and kiosk experiences, admin tooling, and AWS deployment workflows.",
     longDescription:
-      "As Co-Founder & CTO since January 2024, I own architecture and delivery across the platform's web, mobile, and kiosk code. The implementation uses Next.js and React Native, shared TypeScript packages, and SST on AWS.\n\nThe engineering work includes operational dashboards and deployment, PR preview, end-to-end, and smoke-check workflows. Technical deployment and commercial adoption are separate outcomes.",
+      "As Co-Founder & CTO since January 2024, I own architecture and delivery across the platform's web, mobile, and kiosk code. The implementation uses Next.js and React Native, shared TypeScript packages, and SST on AWS.\n\nThe engineering work includes operational dashboards and deployment, PR preview, end-to-end, and smoke-check workflows.",
     techStack: [
       "TypeScript",
       "Next.js",
@@ -108,57 +160,16 @@ export const projects: Project[] = [
       "Shared application packages and admin tooling",
       "PR-based delivery, deployment, and smoke checks",
     ],
-    limits:
-      "The platform is deployed. No users, venue adoption, revenue, or commercial scale are claimed here.",
-  },
-  {
-    slug: "tml-cli",
-    title: "tml CLI",
-    emoji: "",
-    category: "tools",
-    status: "completed",
-    description:
-      "AWS authentication and account tooling with machine-readable status and explicit handling of unknown session state.",
-    longDescription:
-      "The tml CLI is internal tooling for scoped AWS SSO login, account provisioning, and management commands. Its JSON status distinguishes usable, expired, and unknown session states so an automated caller can decide what to do next.\n\nThe implementation checks account identity and profile targets instead of trusting a profile name alone.",
-    techStack: ["TypeScript", "Node.js", "AWS SSO", "CLI"],
-    highlights: [
-      "Machine-readable JSON and documented exit codes",
-      "Explicit unknown state for session usability",
-      "Account and organization boundary checks",
-    ],
-    limits:
-      "Internal developer tooling; no public package distribution or external adopters claimed.",
-  },
-  {
-    slug: "milestorm",
-    title: "Milestorm.io",
-    emoji: "",
-    category: "client",
-    status: "beta",
-    description:
-      "Supply-chain project management software with multi-tenant authentication, milestones, and reporting.",
-    longDescription:
-      "Delivered a supply-chain project management application to private beta. The work covered authentication, project and milestone tracking, reporting views, and schema deployment. The engagement concluded with a documented handoff.",
-    techStack: ["TypeScript", "Next.js", "PostgreSQL"],
-    highlights: [
-      "Multi-tenant authentication",
-      "Project and milestone tracking",
-      "Documented handoff",
-    ],
-    limits:
-      "Private-beta delivery. No usage or business-impact figures claimed.",
   },
   {
     slug: "home-team-education",
     title: "Home Team Education",
-    emoji: "",
     category: "saas",
-    status: "live",
+    stage: "Deployed",
     description:
       "An education platform with public, admin, and data-room surfaces on AWS.",
     longDescription:
-      "Built an SST monorepo with a public website, authenticated API, admin interface, and data-room surface. The engineering work includes environment separation and splitting server functions into domain packages to address type-checking memory pressure.",
+      "Built an SST monorepo with a public website, authenticated API, admin interface, and data-room surface, deployed to separate development, QA, and production environments.\n\nWhen type-checking the server functions ran out of memory at 8 GB, I split about 80 handlers into 5 domain packages, which brought the check back within limits.",
     techStack: ["TypeScript", "Next.js", "AWS", "SST"],
     url: "https://hometeameducation.org",
     highlights: [
@@ -166,84 +177,12 @@ export const projects: Project[] = [
       "Development, QA, and production environments",
       "Domain package separation",
     ],
-    limits:
-      "Deployed infrastructure and application surfaces. No learners, donations, or AI-coach usage claimed.",
-  },
-  {
-    slug: "mecca-gateway",
-    title: "Mecca Gateway",
-    emoji: "",
-    category: "saas",
-    status: "building",
-    description:
-      "Web and dashboard software with role-based permissions and email templates.",
-    longDescription:
-      "Contributed web and dashboard software for a family-owned precious-metals venture. The implementation includes authentication, role-based access, an internal dashboard, and email templates.",
-    techStack: ["TypeScript", "Next.js", "AWS", "Cognito", "SES"],
-    url: "https://meccagateway.com",
-    metrics: "75+ commits",
-    highlights: [
-      "Role-based application access",
-      "Dashboard interfaces",
-      "Email template infrastructure",
-    ],
-    limits:
-      "Software contribution only. No transaction volume, investment result, or operational scale claimed.",
-  },
-  {
-    slug: "blah3",
-    title: "blah3",
-    emoji: "",
-    category: "opensource",
-    status: "completed",
-    description: "An earlier desktop voice-tooling project.",
-    longDescription:
-      "An earlier experiment in desktop voice tooling. The source is available for inspection; this is an archived implementation rather than a maintained product recommendation.",
-    techStack: ["Rust", "Tauri", "TypeScript"],
-    repoUrl: "https://github.com/Anomali007/blah3",
-    highlights: [],
-    limits: "Historical project; current installability is not claimed.",
-  },
-  {
-    slug: "mergereel",
-    title: "MergeReel",
-    emoji: "",
-    category: "tools",
-    status: "completed",
-    description:
-      "A GitHub app that generates video summaries of pull requests with Remotion.",
-    longDescription:
-      "Built a GitHub app that turns pull-request information into Remotion video summaries and posts them as PR comments. This is a developer-workflow experiment, currently deprioritized.",
-    techStack: ["TypeScript", "GitHub API", "Remotion"],
-    highlights: [
-      "Programmatic video summaries",
-      "Pull-request workflow integration",
-    ],
-    limits:
-      "Built project. Current production operation and external adoption are not claimed.",
-  },
-  {
-    slug: "git-tracker",
-    title: "git-tracker",
-    emoji: "",
-    category: "opensource",
-    status: "completed",
-    description:
-      "A GitHub activity dashboard for commits, pull requests, issues, and language statistics.",
-    longDescription:
-      "Built a dashboard over the GitHub API to inspect repository activity, including commits, pull requests, issues, and language statistics. Public source provides a directly inspectable example.",
-    techStack: ["TypeScript", "GitHub API"],
-    repoUrl: "https://github.com/Anomali007/git-tracker",
-    highlights: ["Repository activity views", "GitHub API integration"],
-    limits:
-      "Activity is not a measure of engineering quality or business outcomes.",
   },
   {
     slug: "bto-arcade",
     title: "BTO Arcade",
-    emoji: "",
     category: "game",
-    status: "completed",
+    stage: "Built",
     description:
       "Arcade games with shared TypeScript engines and separate renderers.",
     longDescription:
@@ -254,15 +193,32 @@ export const projects: Project[] = [
       "Separate rendering layers",
       "Deterministic engine behavior",
     ],
-    limits:
-      "Implementation work inside the platform. No player counts or engagement metrics claimed.",
+  },
+  {
+    slug: "mecca-gateway",
+    title: "Mecca Gateway",
+    category: "saas",
+    stage: "Contributor",
+    archived: true,
+    description:
+      "Web and dashboard software for Goldcoast Mecca, with role-based permissions and email templates.",
+    longDescription:
+      "Contributed web and dashboard software for Goldcoast Mecca, a family-owned precious-metals venture. The implementation includes authentication, role-based access, an internal dashboard, and email templates.",
+    techStack: ["TypeScript", "Next.js", "AWS", "Cognito", "SES"],
+    url: "https://meccagateway.com",
+    metrics: "75+ commits",
+    highlights: [
+      "Role-based application access",
+      "Dashboard interfaces",
+      "Email template infrastructure",
+    ],
   },
   {
     slug: "bto-media-kit",
     title: "BTO Media Kit",
-    emoji: "",
     category: "tools",
-    status: "completed",
+    stage: "Internal tool",
+    archived: true,
     description:
       "Reusable HTML and Remotion templates with typed content inputs.",
     longDescription:
@@ -273,26 +229,48 @@ export const projects: Project[] = [
       "Reusable static templates",
       "Explicit placeholder handling",
     ],
-    limits:
-      "Internal team tooling. No campaign performance or distribution figures claimed.",
   },
   {
-    slug: "ai-voice-receptionist",
-    title: "AI Voice Receptionist",
-    emoji: "",
-    category: "client",
-    status: "completed",
+    slug: "mergereel",
+    title: "MergeReel",
+    category: "tools",
+    stage: "Prototype",
+    archived: true,
     description:
-      "Vapi-based inbound call handling, lead qualification, and appointment routing.",
+      "A GitHub app that generates video summaries of pull requests with Remotion.",
     longDescription:
-      "Built and deployed a voice receptionist integration using Vapi and a speech-to-text, language-model, and text-to-speech pipeline. The implementation handles inbound calls, qualification, and appointment routing for a service business.",
-    techStack: ["Vapi", "Voice APIs", "Webhooks"],
+      "Built a GitHub app that turns pull-request information into Remotion video summaries and posts them as PR comments. A developer-workflow experiment.",
+    techStack: ["TypeScript", "GitHub API", "Remotion"],
     highlights: [
-      "Inbound call handling",
-      "Lead qualification",
-      "Appointment routing",
+      "Programmatic video summaries",
+      "Pull-request workflow integration",
     ],
-    limits:
-      "Delivery and integration work. No call-volume, time-saving, or booking-uplift metrics claimed.",
+  },
+  {
+    slug: "git-tracker",
+    title: "git-tracker",
+    category: "opensource",
+    stage: "Open source",
+    archived: true,
+    description:
+      "A GitHub activity dashboard for commits, pull requests, issues, and language statistics.",
+    longDescription:
+      "Built a dashboard over the GitHub API to inspect repository activity, including commits, pull requests, issues, and language statistics. The source is public.",
+    techStack: ["TypeScript", "GitHub API"],
+    repoUrl: "https://github.com/Anomali007/git-tracker",
+    highlights: ["Repository activity views", "GitHub API integration"],
+  },
+  {
+    slug: "blah3",
+    title: "blah3",
+    category: "opensource",
+    stage: "Archived prototype",
+    archived: true,
+    description: "An earlier desktop voice-tooling experiment.",
+    longDescription:
+      "An earlier experiment in desktop voice tooling. The source is public.",
+    techStack: ["Rust", "Tauri", "TypeScript"],
+    repoUrl: "https://github.com/Anomali007/blah3",
+    highlights: [],
   },
 ];

@@ -1,8 +1,87 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight, FileDown } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileText } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 import { caseStudies } from "@/content/case-studies";
+import { FlowPlate } from "@/components/flow-plate";
+
+const clientWork = [
+  [
+    "yachttransport-ai",
+    "yachttransport.ai",
+    "Client work / Allied Yacht Transport",
+    "Lead architect and primary developer of the quoting, quote-sharing, and booking platform.",
+  ],
+  [
+    "ai-voice-receptionist",
+    "AI Voice Receptionist",
+    "Client work / Voice AI",
+    "Inbound call handling, lead qualification, and appointment routing for a service business.",
+  ],
+];
+
+const moreWork = [
+  [
+    "clawnoly",
+    "Clawnoly",
+    "Agent tooling",
+    "A desktop workspace for coordinating coding agents and human decisions.",
+  ],
+  [
+    "tml-cli",
+    "tml CLI",
+    "Developer tooling",
+    "AWS authentication tooling with a machine-readable status an agent can trust.",
+  ],
+  [
+    "beat-the-odds",
+    "Beat The Odds",
+    "Full-stack systems",
+    "Web and kiosk workflows, shared packages, and AWS deployment tooling.",
+  ],
+];
+
+const practices = [
+  [
+    "Prove a check can fail before trusting a green run.",
+    "Break the thing on purpose, watch the check go red, then restore it.",
+  ],
+  [
+    "Report what was never checked as unknown, not as zero.",
+    "A store that could not be read, or a scan that never ran, must not look clean.",
+  ],
+  [
+    "Enforce tenant isolation in the database, not only in the app.",
+    "Row-level security holds even when a query forgets its tenant filter.",
+  ],
+  [
+    "Treat a silently skipped test as a failure.",
+    "If the database a test needs is missing, the run stops instead of passing.",
+  ],
+  [
+    "Keep a tamper-evident, signed audit trail, and say what it cannot prove.",
+    "Hash-chained records and signed exports, with the limits written down.",
+  ],
+  [
+    "Test the build that actually ships.",
+    "A suite that passes against a copy the runtime never loads proves nothing.",
+  ],
+];
+
+function WorkLines({ items }: { items: string[][] }) {
+  return (
+    <div className="project-lines">
+      {items.map(([slug, title, label, desc]) => (
+        <Link className="project-line" href={`/projects/${slug}`} key={slug}>
+          <span className="eyebrow">{label}</span>
+          <h3>{title}</h3>
+          <p>{desc}</p>
+          <ArrowUpRight size={22} aria-hidden />
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -25,17 +104,16 @@ export default function Home() {
           </p>
           <div className="intro-detail">
             <p>
-              TypeScript, React, Python, and AWS.
-              <br />
-              From multi-tenant applications to tools for AI agents, I work
-              across implementation, testing, and deployment.
+              Lead architect of Allied Yacht Transport&apos;s quoting and
+              booking platform. I work in TypeScript, React, Python, and AWS,
+              from multi-tenant applications to tools for AI agents.
             </p>
             <div className="actions">
               <a className="button primary" href={siteConfig.linkedin}>
                 Let&apos;s talk on LinkedIn <ArrowUpRight size={17} />
               </a>
               <a className="text-link" href="/resume">
-                <FileDown size={17} /> Resume
+                <FileText size={17} /> Resume
               </a>
             </div>
           </div>
@@ -49,6 +127,10 @@ export default function Home() {
         className="work-section"
         aria-label="Selected engineering work"
       >
+        <div className="wrap client-block">
+          <p className="eyebrow">Client delivery</p>
+          <WorkLines items={clientWork} />
+        </div>
         {caseStudies.map((study, i) => (
           <article
             className={`work-feature work-${study.slug}`}
@@ -57,9 +139,9 @@ export default function Home() {
             <div className="wrap">
               <div className="work-heading">
                 <span className="eyebrow">
-                  0{i + 1} / {study.discipline}
+                  {String(i + 1).padStart(2, "0")} / {study.discipline}
                 </span>
-                <span className="status-label">{study.status}</span>
+                <span className="status-label">{study.stage}</span>
               </div>
               <div className="work-summary">
                 <div>
@@ -71,31 +153,19 @@ export default function Home() {
                   <p className="work-deck">{study.headline}</p>
                 </div>
                 <div className="work-rationale">
-                  <p>{study.summary}</p>
+                  <p className="risk-label">What could silently go wrong</p>
+                  <p className="risk-line">{study.risk}</p>
                   <Link className="text-link" href={`/projects/${study.slug}`}>
                     Read the engineering case study <ArrowUpRight size={16} />
                   </Link>
                 </div>
               </div>
-              <Link
-                className="work-image-link"
-                href={`/projects/${study.slug}`}
-                aria-label={`Read ${study.title} case study`}
-              >
-                <Image
-                  src={`/images/work/${study.slug}.jpg`}
-                  alt={study.imageAlt}
-                  width={1440}
-                  height={960}
-                  sizes="(max-width: 1200px) 94vw, 1160px"
-                  className="work-image"
-                  priority={i === 0}
-                />
-              </Link>
-              <div className="image-caption">
-                <span>Public product page / captured 2026-09-12</span>
-                <span>{study.stack.join(" / ")}</span>
-              </div>
+              <FlowPlate
+                index={i + 1}
+                title={study.flowTitle}
+                steps={study.flow}
+              />
+              <p className="stack-line">{study.stack.join(" / ")}</p>
             </div>
           </article>
         ))}
@@ -110,85 +180,44 @@ export default function Home() {
             All projects <ArrowUpRight size={16} />
           </Link>
         </div>
-        <div className="project-lines">
-          {[
-            [
-              "yachttransport-ai",
-              "yachttransport.ai",
-              "Client delivery",
-              "Quoting, quote sharing, and booking workflows for Allied Yacht Transport.",
-            ],
-            [
-              "clawnoly",
-              "Clawnoly",
-              "Agent tooling",
-              "A desktop workspace for coordinating coding agents and human decisions.",
-            ],
-            [
-              "beat-the-odds",
-              "Beat The Odds",
-              "Full-stack systems",
-              "Web and kiosk workflows, shared packages, and AWS deployment tooling.",
-            ],
-          ].map(([slug, title, label, desc]) => (
-            <Link
-              className="project-line"
-              href={`/projects/${slug}`}
-              key={slug}
-            >
-              <span className="eyebrow">{label}</span>
-              <h3>{title}</h3>
-              <p>{desc}</p>
-              <ArrowUpRight size={22} aria-hidden />
-            </Link>
-          ))}
-        </div>
+        <WorkLines items={moreWork} />
       </section>
-      <section className="method-band">
+      <section className="method-band" aria-labelledby="method-title">
         <div className="wrap method-grid">
           <div>
             <p className="eyebrow">How I work</p>
-            <h2>
+            <h2 id="method-title">
               A green check needs
-              <br />a good reason.
+              <br /> a good reason.
             </h2>
             <p>
               I build with coding agents. I own the review, the decisions, and
               the verification.
             </p>
           </div>
-          <ol className="method-list">
-            <li>
-              <span>01</span>
-              <div>
-                <h3>Define the boundary.</h3>
-                <p>
-                  What may the system read, change, or infer? Make those limits
-                  part of the implementation.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span>02</span>
-              <div>
-                <h3>Prove the check can fail.</h3>
-                <p>
-                  Use negative controls and inspect the artifact the test
-                  actually reaches.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span>03</span>
-              <div>
-                <h3>Follow the behavior through.</h3>
-                <p>
-                  Trace the request across the UI, API, identity layer, and
-                  deployment. Record what was observed.
-                </p>
-              </div>
-            </li>
-          </ol>
+          <div className="terminal-panel">
+            <div className="plate-bar">
+              <span>Verification practices</span>
+              <span className="plate-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
+            <ol className="terminal-list">
+              {practices.map(([line, detail], i) => (
+                <li key={line}>
+                  <span className="terminal-index" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <p className="terminal-line">{line}</p>
+                    <p className="terminal-detail">{detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
       <section className="wrap contact-section" id="contact">
@@ -198,11 +227,11 @@ export default function Home() {
           <p>
             I&apos;m looking for full-stack, forward-deployed, and applied-AI
             engineering roles. Based in San Antonio, open to San Francisco
-            relocation and remote work.
+            relocation and remote work. Messages on LinkedIn are welcome.
           </p>
           <div className="actions">
             <a className="button primary" href={siteConfig.linkedin}>
-              Connect on LinkedIn <ArrowUpRight size={17} />
+              Message me on LinkedIn <ArrowUpRight size={17} />
             </a>
             <Link className="text-link" href="/about">
               More about me <ArrowUpRight size={16} />
