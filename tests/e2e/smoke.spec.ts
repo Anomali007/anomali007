@@ -2,20 +2,34 @@ import { expect, test } from "@playwright/test";
 
 const routes=["/","/projects","/about","/resume","/uses","/blog","/projects/knowmessenger","/projects/token-holder","/projects/mass-lead-connect","/projects/yachttransport-ai","/projects/beat-the-odds","/projects/clawnoly","/projects/tml-cli","/projects/milestorm","/projects/home-team-education","/projects/mecca-gateway","/projects/blah3","/projects/mergereel","/projects/git-tracker","/projects/bto-arcade","/projects/bto-media-kit","/projects/ai-voice-receptionist"];
 const privateContact=/(?:mailto:|tel:|[\w.+-]+@[\w.-]+\.[a-z]{2,}|737[\s().-]*346[\s.-]*4569)/i;
-const retiredClaim=/Anthony Franzese|Kubernetes|Terraform|\bGo\b|C\+\+|\d+[mh] ago|\[ STREAMING \]|pace most teams|under 100 users|50\s?%\s*(reduction|less)|30\s?%\s*(increase|more)|ACQUIRING SIGNAL|SPECIMEN|trusted by/i;
+const retiredClaim=/Anthony Franzese|Kubernetes|Terraform|C\+\+|\d+[mh] ago|\[ STREAMING \]|pace most teams|under 100 users|50\s?%\s*(reduction|less)|30\s?%\s*(increase|more)|ACQUIRING SIGNAL|SPECIMEN|trusted by/i;
+// Case-sensitive: "go wrong" is fine, the Go language is not claimed.
+const goLanguage=/\bGo\b|\bGolang\b/;
+// Private repositories: no code paths, test names, repo links, or PR numbers.
+const privateCode=/\.rs\b|\.test\.ts|src\/lib\/account|packages\/@mlc|apps\/desktop|src-tauri|the-mass-lab\/|the-wallet#|postgres_rls|_detects_|causal-leads|textsScanned|seatTokens|\bPR ?#\d+/i;
+const oldProductName=/(?<!formerly )MASS Lead Connect/i;
 
-test("claim and contact guards reject their negative controls",()=>{
+test("claim, contact, and private-code guards reject their negative controls",()=>{
   expect(privateContact.test("mailto:person@example.com")).toBe(true);
   expect(privateContact.test("(737) 346-4569")).toBe(true);
   expect(retiredClaim.test("50% reduction")).toBe(true);
   expect(retiredClaim.test("10m ago")).toBe(true);
   expect(retiredClaim.test("LOADING SPECIMEN WALL")).toBe(true);
+  expect(goLanguage.test("Go, Rust, TypeScript")).toBe(true);
+  expect(privateCode.test("apps/desktop/src-tauri/tests/postgres_rls_enforce.rs")).toBe(true);
+  expect(privateCode.test("ed25519_detects_tampered_row")).toBe(true);
+  expect(privateCode.test("reports textsScanned and seatTokens")).toBe(true);
+  expect(privateCode.test("merged in PR #121")).toBe(true);
+  expect(oldProductName.test("Built MASS Lead Connect software")).toBe(true);
   expect(retiredClaim.test("Repository activity: 1,400+ commits")).toBe(false);
+  expect(goLanguage.test("WHAT COULD SILENTLY GO WRONG / what could go wrong")).toBe(false);
   expect(privateContact.test("Mali Franzese / TypeScript")).toBe(false);
   expect(retiredClaim.test("B.S. in progress, expected Dec 2026")).toBe(false);
+  expect(privateCode.test("A test proves a tampered audit row is detected.")).toBe(false);
+  expect(oldProductName.test("FORMERLY MASS LEAD CONNECT")).toBe(false);
 });
 
-test("all public pages render with canonical metadata and no private contact or retired claims",async({page})=>{
+test("all public pages render with canonical metadata and no private contact, private code, or retired claims",async({page})=>{
   for(const path of routes){
     const response=await page.goto(path);
     expect(response?.status(),path).toBe(200);
@@ -24,23 +38,51 @@ test("all public pages render with canonical metadata and no private contact or 
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://anomali007.com${path==="/"?"":path}`);
     const html=await response!.text();
     expect(html,path).not.toMatch(privateContact);
-    expect(await page.locator('body').innerText(),path).not.toMatch(retiredClaim);
-    expect(await page.locator('body').innerText(),path).not.toContain('\u2014');
+    expect(html,path).not.toMatch(privateCode);
+    const text=await page.locator('body').innerText();
+    expect(text,path).not.toMatch(retiredClaim);
+    expect(text,path).not.toMatch(goLanguage);
+    expect(text,path).not.toMatch(oldProductName);
+    expect(text,path).not.toContain('—');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);
   }
 });
 
-test("first screen identifies Mali, roles, resume, and contact",async({page})=>{
+test("brand fonts actually render: Space Grotesk for text, Geist Mono for labels",async({page})=>{
+  await page.goto('/');
+  const family=(selector:string)=>page.locator(selector).first().evaluate(e=>getComputedStyle(e).fontFamily);
+  expect(await family('h1')).toMatch(/Space Grotesk/);
+  expect(await family('.intro-detail p')).toMatch(/Space Grotesk/);
+  expect(await family('.eyebrow')).toMatch(/Geist Mono/);
+  expect(await family('.stack-line')).toMatch(/Geist Mono/);
+  const loaded=await page.evaluate(async()=>{
+    await document.fonts.ready;
+    return [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replace(/["']/g,''));
+  });
+  expect(loaded,'loaded font faces').toContain('Space Grotesk');
+  expect(loaded,'loaded font faces').toContain('Geist Mono');
+});
+
+test("first screen identifies Mali, roles, resume, and contact; client work leads",async({page})=>{
   await page.goto('/');
   await expect(page.getByRole('heading',{level:1})).toHaveText('Mali Franzese.');
   const intro=page.locator('.intro');
   await expect(intro.getByRole('link',{name:"Let's talk on LinkedIn"})).toBeInViewport();
   await expect(intro.getByRole('link',{name:'Resume',exact:true})).toBeInViewport();
   await expect(intro.getByText('Open to SF & remote roles')).toBeInViewport();
+  await expect(intro).toContainText("Allied Yacht Transport");
   expect(await page.locator('#selected-work').evaluate(e=>e.getBoundingClientRect().top)).toBeLessThan(page.viewportSize()!.height);
+  await expect(page.locator('#selected-work a').first()).toHaveAttribute('href','/projects/yachttransport-ai');
+  await expect(page.locator('header .anomali-mark')).toHaveCount(1);
 });
 
-test("navigation, filters, and source details are usable",async({page})=>{
+test("about heading keeps its word space at every width",async({page})=>{
+  await page.goto('/about');
+  const heading=(await page.getByRole('heading',{level:1}).innerText()).replace(/\s+/g,' ').trim();
+  expect(heading).toBe('An engineer who follows the whole request.');
+});
+
+test("navigation, filters, archive, and case-study structure are usable",async({page})=>{
   await page.goto('/');
   if(page.viewportSize()!.width<700){
     await page.getByRole('button',{name:'Open menu'}).click();
@@ -51,18 +93,26 @@ test("navigation, filters, and source details are usable",async({page})=>{
     await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Work',exact:true}).click();
   }else{await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Work',exact:true}).click();}
   await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.locator('.directory-row').first()).toHaveAttribute('href','/projects/yachttransport-ai');
+  await expect(page.locator('.archive-group .directory-row')).toHaveCount(5);
   await page.getByRole('navigation',{name:'Filter projects'}).getByRole('link',{name:'Client work',exact:true}).click();
   await expect(page.locator('.directory-row')).toHaveCount(3);
   await page.goto('/projects/knowmessenger');
-  await page.locator('summary').click();
-  await expect(page.getByText('src/lib/account/stores.ts',{exact:true})).toBeVisible();
+  const headings=await page.locator('.prose h2').allInnerTexts();
+  expect(headings).toEqual(['What could silently go wrong','The approach','How it is verified','Limits']);
+  await page.goto('/projects/mass-lead-connect');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('MASS Lab Connect');
 });
 
-test("education is pending and the resume is downloadable",async({page,request})=>{
+test("education is pending, dates are right, and the resume is downloadable",async({page,request})=>{
   await page.goto('/resume');
-  await expect(page.locator('main')).toContainText('in progress, expected Dec 2026');
+  const main=page.locator('main');
+  await expect(main).toContainText('in progress, expected Dec 2026');
+  await expect(main).toContainText('Sep 2018 - Apr 2019');
+  await expect(main).toContainText('Flutter');
+  await expect(main).toContainText('FastAPI');
   await expect(page.getByRole('link',{name:'Download PDF'})).toHaveAttribute('href','/Mali-Franzese-Resume.pdf');
-  await expect(page.locator('main')).not.toContainText(/B\.S\.[^.]*\b(conferred|graduated|completed)\b/i);
+  await expect(main).not.toContainText(/B\.S\.[^.]*\b(conferred|graduated|completed)\b/i);
   const response=await request.get('/Mali-Franzese-Resume.pdf');
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/pdf');
@@ -72,7 +122,9 @@ test("education is pending and the resume is downloadable",async({page,request})
 test("primary images load without browser exceptions",async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');
-  for(const image of await page.locator('main img').all()){
+  const images=await page.locator('main img').all();
+  expect(images.length).toBeGreaterThan(0);
+  for(const image of images){
     await image.scrollIntoViewIfNeeded();
     await expect.poll(()=>image.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);
   }
@@ -95,10 +147,12 @@ test("primary content remains visible without JavaScript",async({browser})=>{
   await mobile.close();
 });
 
-test("unknown projects are real 404s",async({page})=>{
+test("unknown projects are real 404s with the signal-lost page",async({page})=>{
  const response=await page.goto('/projects/does-not-exist');
  expect(response?.status()).toBe(404);
- await expect(page.getByRole('heading',{name:'Page not found.'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Out of range.'})).toBeVisible();
+ await expect(page.getByText('Signal lost / 404')).toBeVisible();
+ await expect(page.getByRole('link',{name:'Browse the work'})).toHaveAttribute('href','/projects');
 });
 
 test("retired essays forward to their relevant current pages",async({page})=>{

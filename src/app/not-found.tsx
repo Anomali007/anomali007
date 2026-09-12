@@ -1,18 +1,38 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { AnomaliMark } from "@/components/anomali-mark";
+
 export default function NotFound() {
   return (
-    <div className="wrap reading-page">
-      <header className="page-heading">
-        <p className="eyebrow">404</p>
-        <h1>Page not found.</h1>
-        <p className="lede">
-          The page may have moved. The project archive is a good place to start.
-        </p>
-      </header>
-      <Link href="/projects" className="text-link">
-        <ArrowLeft size={16} /> Browse the work
-      </Link>
+    <div className="signal-lost">
+      <div className="wrap signal-wrap">
+        <div className="signal-panel">
+          <div className="plate-bar">
+            <span>Signal lost / 404</span>
+            <span className="plate-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
+          <div className="signal-body">
+            <AnomaliMark className="signal-mark" />
+            <h1>Out of range.</h1>
+            <p>
+              This page does not exist, or it has moved. The work and the
+              resume are still where you left them.
+            </p>
+            <div className="signal-actions">
+              <Link href="/" className="brass-button">
+                <ArrowLeft size={16} aria-hidden /> Return home
+              </Link>
+              <Link href="/projects" className="brass-button quiet">
+                Browse the work <ArrowUpRight size={16} aria-hidden />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

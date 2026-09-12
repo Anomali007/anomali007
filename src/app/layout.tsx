@@ -78,8 +78,14 @@ export default function RootLayout({
     ],
   };
   return (
-    <html lang="en">
-      <body className={`${spaceGrotesk.variable} ${geistMono.variable}`}>
+    // Font variables live on <html> so the :root tokens in globals.css can
+    // resolve them. On <body> they were undefined at :root and every face
+    // silently fell back to the system font.
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${geistMono.variable}`}
+    >
+      <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
+import { AnomaliMark } from "@/components/anomali-mark";
 const links = [
   { label: "Work", href: "/projects" },
   { label: "About", href: "/about" },
@@ -31,9 +32,7 @@ export function Nav() {
     <header className="site-header">
       <nav className="wrap nav-row" aria-label="Main navigation">
         <Link className="wordmark" href="/" onClick={() => setOpen(false)}>
-          <span className="brand-mark" aria-hidden>
-            m<span>.</span>
-          </span>
+          <AnomaliMark className="brand-mark" />
           <span>Mali Franzese</span>
         </Link>
         <div className="desktop-nav">
