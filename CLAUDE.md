@@ -1,52 +1,37 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code in this repository.
 
 ## Commands
 
 ```bash
-pnpm run dev      # Start dev server (Next.js 16 + Turbopack)
-pnpm run build    # Production build - validates types, generates static pages
-pnpm run lint     # ESLint (next/core-web-vitals + next/typescript)
+pnpm run dev      # Next.js 16 dev server
+pnpm run build    # type-check + static generation (primary gate)
+pnpm run lint     # ESLint
+# E2E against a production server (chromium + mobile-safari):
+pnpm exec next start -p 3219 -H 127.0.0.1
+BASE_URL=http://127.0.0.1:3219 SKIP_WEB_SERVER=1 pnpm test:e2e
+# Regenerate the resume PDF after any /resume copy change:
+node scripts/render-resume.mjs http://127.0.0.1:3219
 ```
-
-No test runner is configured. Use `pnpm run build` as the primary verification step - it runs TypeScript checking and static generation for all routes.
 
 ## Architecture
 
-Next.js 16 App Router portfolio site. Pure static - no database, no API routes, no middleware. All content lives in source.
+Static Next.js 16 App Router portfolio. No database, API routes, or middleware.
 
-### Content Model
+- `src/content/case-studies.ts`: the three case studies (risk, approach, verification, limits, flow plate).
+- `src/content/projects.ts`: every project slug, in display order. `archived: true` moves a project into the Archive group on `/projects`; never delete a slug.
+- `src/app/blog/[slug]`: legacy essay slugs 308-redirect. `src/content/posts/*.mdx` and `src/lib/mdx.ts` are unused.
+- `tests/e2e/smoke.spec.ts`: Playwright smoke, content guards, font-rendering check.
 
-- **Projects** are defined as a typed array in `src/content/projects.ts`. Each entry has a `slug` used for `/projects/[slug]` detail pages. To add a project, add an entry to the array - `generateStaticParams` picks it up automatically.
-- **Blog posts** are `.mdx` files in `src/content/posts/`. Frontmatter fields: `title`, `date`, `excerpt`, `tags`. Parsed by `src/lib/mdx.ts` using gray-matter + reading-time. Rendered server-side via `next-mdx-remote/rsc` with `rehype-pretty-code` (github-dark-dimmed theme).
+## Design
 
-### Routing
+Editorial light theme (`globals.css`, `:root` tokens) with brass-on-black accents: the flow plates, the "How I work" terminal panel, and the "Signal lost" 404. Space Grotesk for text, Geist Mono for labels, stage tags, indexes, and stack lines. The next/font variables must stay on `<html>`, or `:root` cannot resolve them. The three-eyed mark is `src/components/anomali-mark.tsx`.
 
-| Route | Source | Type |
-|---|---|---|
-| `/` | `app/page.tsx` | Static - hero, featured projects, blog preview, about |
-| `/projects` | `app/projects/page.tsx` | Dynamic (searchParams for category filter) |
-| `/projects/[slug]` | `app/projects/[slug]/page.tsx` | SSG via `generateStaticParams` |
-| `/blog/[slug]` | `app/blog/[slug]/page.tsx` | SSG via `generateStaticParams` |
+## Content rules
 
-### Design System
-
-Dark theme defined via CSS custom properties in `globals.css` using Tailwind v4 `@theme` syntax:
-- `--accent` / `--accent-hover`: teal (#2dd4bf / #14b8a6)
-- `--bg` / `--surface` / `--surface-2`: layered dark backgrounds
-- `--text` / `--text-secondary`: zinc scale
-- `--border` / `--border-light`: zinc borders
-
-Fonts: Space Grotesk (display/body via `font-display`), Geist Mono (code via `font-mono`). Path alias: `@/*` → `./src/*`.
-
-### Component Patterns
-
-- Server components by default. `"use client"` only for interactivity (`Nav`, `AnimateOnScroll`, `ProjectEmbed`).
-- `<Section>` wraps all page sections (padding + max-w-5xl container).
-- `<AnimateOnScroll>` provides IntersectionObserver-based fade-in.
-- `<ProjectEmbed>` renders iframe previews in a browser-chrome frame with loading/error states; hidden on mobile.
-
-### SEO
-
-Every page has `generateMetadata`. Root layout includes Schema.org Person JSON-LD. `sitemap.ts` and `robots.ts` auto-generate. Site config (name, URLs, social links) lives in `src/lib/constants.ts`.
+- Name: Mali Franzese. No email or phone anywhere public, including the PDF.
+- No invented users, revenue, adoption, testimonials, logos, or metrics. Use neutral stage labels.
+- The KnowMessenger, Token Holder, and MASS Lab Connect repos are private: no code, test names, file paths, links, or PR numbers on the site. Describe verification in plain language.
+- Product name is "MASS Lab Connect"; the `mass-lead-connect` slug stays.
+- No em dashes in copy. WGU degree is in progress, expected Dec 2026.
