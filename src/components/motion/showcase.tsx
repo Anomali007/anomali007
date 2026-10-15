@@ -52,7 +52,7 @@ export function Showcase({ items }: { items: ShowcaseItem[] }) {
     >
       <div className="showcase-sticky">
         <div className="showcase-caustics" aria-hidden="true">
-          <Sketch kind="caustics" desktopOnly />
+          <Sketch kind="caustics" desktopOnly disposeOffscreen />
         </div>
         <div className="wrap showcase-grid">
           <div className="showcase-copy">
@@ -83,6 +83,7 @@ export function Showcase({ items }: { items: ShowcaseItem[] }) {
                   kind={it.kind}
                   label={`${it.title}: ${it.note}`}
                   active={i === index}
+                  disposeOffscreen
                 />
                 <figcaption>
                   <span>{String(i + 1).padStart(2, "0")} / {it.title}</span>

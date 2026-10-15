@@ -13,7 +13,8 @@ export type SketchKind =
   | "chain"
   | "agents"
   | "wave"
-  | "caustics";
+  | "caustics"
+  | "iso";
 
 export type Env = {
   /** True when the visitor asked for reduced motion: draw one still frame. */
@@ -28,7 +29,16 @@ export type Env = {
   clicks: { x: number; y: number }[];
   /** The host element, for converting pointer and scroll to local space. */
   el: HTMLElement;
+  /** Which isometric diagram to draw (kind "iso"). */
+  diagram?: string;
+  /** Skip the assembly animation (used when a sketch is re-created). */
+  assembled?: boolean;
+  /** Drag-driven camera offsets for isometric scenes. */
+  cam: { yaw: number; tilt: number };
+  dragging: boolean;
 };
+
+import { iso } from "./iso";
 
 type RGB = [number, number, number];
 const BRASS: RGB = [245, 158, 11];
@@ -68,6 +78,53 @@ function hero(p: any, env: Env) {
   let pts: { x: number; y: number; px: number; py: number; a: number; hi: boolean }[] = [];
   let nextBlink = 140;
   let blinkT = -1;
+  let spot: { cx: number; cy: number; s: number } | null = null;
+  // Find the largest spot for the mark that sits clear of every block of copy.
+  const place = () => {
+    const host = env.el.getBoundingClientRect();
+    const sels = [
+      ".intro-top p",
+      ".intro h1",
+      ".intro-copy",
+      ".intro-detail > p",
+      ".intro-detail .actions",
+      ".work-jump",
+    ];
+    const rects: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    const stage = env.el.closest(".hero-stage") || document;
+    for (const sel of sels) {
+      stage.querySelectorAll(sel).forEach((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        let b = r.getBoundingClientRect();
+        if (!b.width || sel.includes("actions")) b = el.getBoundingClientRect();
+        rects.push({
+          x0: b.left - host.left - 14,
+          y0: b.top - host.top - 14,
+          x1: b.right - host.left + 14,
+          y1: b.bottom - host.top + 14,
+        });
+      });
+    }
+    const smax = env.mobile ? 1.5 : 2.9;
+    for (let sc = smax; sc >= 0.4; sc -= 0.1) {
+      const hw = 40 * sc + 12;
+      const top = 22 * sc + 12;
+      const bot = 32 * sc + 12;
+      for (let x = p.width - hw - 6; x >= hw + 6; x -= 12) {
+        for (let y = top + 4; y <= p.height - bot - 4; y += 12) {
+          const hit = rects.some(
+            (r) => x + hw > r.x0 && x - hw < r.x1 && y + bot > r.y0 && y - top < r.y1,
+          );
+          if (!hit) {
+            spot = { cx: x, cy: y, s: sc };
+            return;
+          }
+        }
+      }
+    }
+    spot = { cx: p.width - 40, cy: 40, s: 0.4 };
+  };
   const reset = () => {
     seed(p, 7);
     pts = Array.from({ length: N }, () => {
@@ -81,10 +138,20 @@ function hero(p: any, env: Env) {
     const f = env.reduced ? 999 : p.frameCount;
     const intro = ease(f / 110);
     const irisIn = ease((f - 70) / 50);
-    const w = Math.min(p.width * (env.mobile ? 0.32 : 0.17), 230);
-    const cx = p.width * (env.mobile ? 0.8 : 0.72);
-    const cy = p.height * (env.mobile ? 0.1 : 0.2);
-    const s = w / 80;
+    if (f === 20 || f === 90 || !spot) place();
+    const cx = spot!.cx;
+    const cy = spot!.cy;
+    const s = spot!.s;
+    if (f === 20 || f === 90 || f === 999) {
+      const r0 = env.el.getBoundingClientRect();
+      env.el.dataset.markBox = JSON.stringify({
+        x0: r0.left + cx - 40 * s,
+        x1: r0.left + cx + 40 * s,
+        y0: r0.top + cy - 22 * s,
+        y1: r0.top + cy + 32 * s,
+        scrollY: window.scrollY,
+      });
+    }
     let open = 1;
     if (!env.reduced) {
       if (blinkT < 0 && f > nextBlink) {
@@ -150,6 +217,7 @@ function hero(p: any, env: Env) {
   p.userResize = () => {
     p.resizeCanvas(env.el.clientWidth, env.el.clientHeight);
     reset();
+    spot = null;
   };
   p.draw = () => {
     const ptr = local(env, p);
@@ -705,4 +773,5 @@ export const sketches: Record<SketchKind, (p: any, env: Env) => void> = {
   agents,
   wave,
   caustics,
+  iso,
 };

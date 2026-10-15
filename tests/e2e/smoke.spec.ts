@@ -201,3 +201,70 @@ test("motion: reduced motion renders static frames, no parallax or masks, same c
   expect(errors).toEqual([]);
   await context.close();
 });
+
+const isoSlugs=['knowmessenger','token-holder','clawnoly','bto-arcade','yachttransport-ai','ai-voice-receptionist','beat-the-odds','home-team-education','mass-lead-connect','tml-cli'];
+
+test("isometric illustrations: every project page mounts one, labels never collide, legend is readable text",async({browser,page})=>{
+  const vp=page.viewportSize()!;
+  const context=await browser.newContext({viewport:vp,reducedMotion:'reduce'});
+  const p=await context.newPage();
+  const errors:string[]=[];
+  p.on('pageerror',e=>errors.push(String(e)));
+  for(const slug of isoSlugs){
+    await p.goto((process.env.BASE_URL||'http://localhost:3001')+'/projects/'+slug);
+    const sketch=p.locator('.iso-stage .sketch');
+    await expect(sketch.locator('canvas')).toHaveCount(1,{timeout:10000});
+    await expect.poll(()=>sketch.getAttribute('data-label-overlaps'),{timeout:10000,message:slug}).not.toBeNull();
+    expect(await sketch.getAttribute('data-label-overlaps'),slug+' label overlaps').toBe('0');
+    expect(await sketch.getAttribute('data-label-outside'),slug+' labels outside canvas').toBe('0');
+    expect(await p.locator('.iso-legend li').count()).toBeGreaterThan(4);
+    await expect(p.locator('.iso-legend .eyebrow')).toHaveText(/Illustration of the architecture/);
+  }
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test("home page has the architecture viewer and the system map, labelled as illustrations",async({page})=>{
+  await page.goto('/');
+  await expect(page.getByRole('tablist',{name:'Choose a project architecture'})).toBeVisible();
+  expect(await page.getByRole('tab').count()).toBe(10);
+  await expect(page.locator('.system-map .iso-legend .eyebrow')).toHaveText(/Illustration of how the projects relate/);
+  await page.getByRole('tab',{name:'tml CLI'}).click();
+  await expect(page.getByRole('tab',{name:'tml CLI'})).toHaveAttribute('aria-selected','true');
+  await expect(page.locator('.iso-viewer .iso-legend')).toContainText('status --json');
+});
+
+test("hero mark never sits under copy",async({page})=>{
+  await page.goto('/');
+  await expect.poll(()=>page.locator('.hero-canvas .sketch').getAttribute('data-mark-box'),{timeout:10000}).not.toBeNull();
+  await page.waitForTimeout(3200);
+  const hits=await page.evaluate(()=>{
+    const el=document.querySelector('.hero-canvas .sketch') as HTMLElement;
+    const m=JSON.parse(el.dataset.markBox!);
+    const out:string[]=[];
+    for(const s of ['.intro-top p','.intro h1','.intro-copy','.intro-detail > p','.intro-detail .actions']){
+      document.querySelectorAll(s).forEach(e=>{const rg=document.createRange();rg.selectNodeContents(e);let b=rg.getBoundingClientRect();if(!b.width||s.includes('actions'))b=e.getBoundingClientRect();
+        if(m.x0<b.right&&m.x1>b.left&&m.y0<b.bottom&&m.y1>b.top)out.push(s);});
+    }
+    return out;
+  });
+  expect(hits).toEqual([]);
+});
+
+test("isometric scene: hovering a block highlights it and shows its description",async({page})=>{
+  test.skip(page.viewportSize()!.width<700,'hover is a desktop interaction');
+  await page.goto('/projects/token-holder');
+  const stage=page.locator('.iso-stage');
+  await stage.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3200); // layers finish assembling
+  const box=(await stage.boundingBox())!;
+  let hovered='';
+  for(let y=0.15;y<0.9&&!hovered;y+=0.05){
+    for(let x=0.2;x<0.85&&!hovered;x+=0.05){
+      await page.mouse.move(box.x+box.width*x,box.y+box.height*y);
+      await page.waitForTimeout(60);
+      hovered=(await page.locator('.iso-stage .sketch').getAttribute('data-hover'))||'';
+    }
+  }
+  expect(['chain','export','pg','vault','axum','mcp','wallet','cli']).toContain(hovered);
+});

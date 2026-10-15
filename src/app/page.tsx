@@ -7,6 +7,8 @@ import { FlowPlate } from "@/components/flow-plate";
 import { Sketch } from "@/components/motion/sketch";
 import { Reveal, HeroParallax } from "@/components/motion/scroll-motion";
 import { IrisDivider } from "@/components/motion/iris-divider";
+import { IsoViewer } from "@/components/motion/iso-viewer";
+import { SystemMap } from "@/components/motion/system-map";
 import { Showcase, type ShowcaseItem } from "@/components/motion/showcase";
 
 const signatures: ShowcaseItem[] = [
@@ -229,6 +231,26 @@ export default function Home() {
       <IrisDivider />
       <Showcase items={signatures} />
       <IrisDivider />
+      <section className="wrap section-space" aria-labelledby="arch-title">
+        <div className="section-title">
+          <div>
+            <p className="eyebrow">Architecture</p>
+            <h2 id="arch-title">Every project, drawn in isometric.</h2>
+          </div>
+        </div>
+        <IsoViewer />
+      </section>
+      <IrisDivider />
+      <section className="wrap section-space" aria-labelledby="map-title">
+        <div className="section-title">
+          <div>
+            <p className="eyebrow">System map</p>
+            <h2 id="map-title">How the pieces fit together.</h2>
+          </div>
+        </div>
+        <SystemMap />
+      </section>
+      <IrisDivider />
       <section className="wrap section-space" aria-labelledby="more-work">
         <div className="section-title">
           <div>
@@ -284,7 +306,7 @@ export default function Home() {
       </Reveal>
       <div className="contact-stage">
         <div className="contact-caustics" aria-hidden="true">
-          <Sketch kind="caustics" desktopOnly />
+          <Sketch kind="caustics" desktopOnly disposeOffscreen />
         </div>
       <section className="wrap contact-section" id="contact">
         <div>

@@ -15,6 +15,8 @@ export function Sketch({
   active = true,
   trackWindowPointer = false,
   desktopOnly = false,
+  diagram,
+  disposeOffscreen = false,
 }: {
   kind: SketchKind;
   label?: string;
@@ -23,6 +25,10 @@ export function Sketch({
   trackWindowPointer?: boolean;
   /** Skip entirely on phone widths (heavy decorative accents). */
   desktopOnly?: boolean;
+  /** For kind "iso": which architecture diagram to draw. */
+  diagram?: string;
+  /** Destroy the p5 instance shortly after it leaves the screen. */
+  disposeOffscreen?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const activeRef = useRef(active);
@@ -43,7 +49,19 @@ export function Sketch({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobile = window.matchMedia("(max-width: 860px)").matches;
     if (desktopOnly && mobile) return;
-    const env: Env = { reduced, mobile, pointer: null, hover: false, clicks: [], el };
+    const env: Env = {
+      reduced,
+      mobile,
+      pointer: null,
+      hover: false,
+      clicks: [],
+      el,
+      diagram,
+      assembled: false,
+      cam: { yaw: 0, tilt: 0 },
+      dragging: false,
+    };
+    let disposeTimer = 0;
 
     const sync = () => {
       if (!instance || reduced) return;
@@ -75,6 +93,16 @@ export function Sketch({
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
+        window.clearTimeout(disposeTimer);
+        if (!visible && disposeOffscreen && instance) {
+          disposeTimer = window.setTimeout(() => {
+            if (visible || !instance) return;
+            instance.remove();
+            instance = null;
+            everVisible = false;
+            env.assembled = true;
+          }, 1600);
+        }
         if (visible && !everVisible && (reduced || activeRef.current)) {
           everVisible = true;
           void start();
@@ -118,6 +146,31 @@ export function Sketch({
     el.addEventListener("pointerenter", onEnter);
     el.addEventListener("pointerleave", onOut);
     el.addEventListener("pointerdown", onDown);
+    // Desktop drag tilts isometric scenes; touch keeps native scrolling.
+    let last: { x: number; y: number } | null = null;
+    const dragOk = kind === "iso" && !mobile && !reduced;
+    const dDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      last = { x: e.clientX, y: e.clientY };
+      env.dragging = true;
+      el.setPointerCapture?.(e.pointerId);
+    };
+    const dMove = (e: PointerEvent) => {
+      if (!last) return;
+      env.cam.yaw = Math.max(-0.7, Math.min(0.7, env.cam.yaw + (e.clientX - last.x) * 0.005));
+      env.cam.tilt = Math.max(-0.14, Math.min(0.16, env.cam.tilt - (e.clientY - last.y) * 0.002));
+      last = { x: e.clientX, y: e.clientY };
+    };
+    const dUp = () => {
+      last = null;
+      env.dragging = false;
+    };
+    if (dragOk) {
+      el.addEventListener("pointerdown", dDown);
+      el.addEventListener("pointermove", dMove);
+      el.addEventListener("pointerup", dUp);
+      el.addEventListener("pointercancel", dUp);
+    }
     const ro = new ResizeObserver(() => {
       const inst = instance as unknown as {
         userResize?: () => void;
@@ -138,11 +191,16 @@ export function Sketch({
       el.removeEventListener("pointerenter", onEnter);
       el.removeEventListener("pointerleave", onOut);
       el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointerdown", dDown);
+      el.removeEventListener("pointermove", dMove);
+      el.removeEventListener("pointerup", dUp);
+      el.removeEventListener("pointercancel", dUp);
+      window.clearTimeout(disposeTimer);
       instance?.remove();
       instance = null;
       api.current = null;
     };
-  }, [kind, trackWindowPointer, desktopOnly]);
+  }, [kind, trackWindowPointer, desktopOnly, diagram, disposeOffscreen]);
 
   return (
     <div

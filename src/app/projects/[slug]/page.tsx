@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { categoryLabels, projects } from "@/content/projects";
 import { caseStudies } from "@/content/case-studies";
 import { FlowPlate } from "@/components/flow-plate";
+import { IsoScene } from "@/components/motion/iso-scene";
+import { projectDiagram } from "@/content/diagrams";
 import { pageMetadata, siteConfig } from "@/lib/constants";
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -57,6 +59,7 @@ export default async function ProjectPage({
           )}
         </div>
       </header>
+      {projectDiagram[slug] && <IsoScene id={projectDiagram[slug]} />}
       {study ? (
         <>
           <FlowPlate
