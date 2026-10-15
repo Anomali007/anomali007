@@ -115,6 +115,9 @@ export default function Home() {
               <a className="text-link" href="/resume">
                 <FileText size={17} /> Resume
               </a>
+              <a className="text-link" href={siteConfig.github}>
+                GitHub <ArrowUpRight size={16} />
+              </a>
             </div>
           </div>
         </div>
@@ -229,6 +232,20 @@ export default function Home() {
             engineering roles. Based in San Antonio, open to San Francisco
             relocation and remote work. Messages on LinkedIn are welcome.
           </p>
+        <dl className="now-facts">
+          <div>
+            <dt>Now</dt>
+            <dd>Founder &amp; Full-Stack Engineer, The MASS Lab (2019 to present)</dd>
+          </div>
+          <div>
+            <dt>Also</dt>
+            <dd>Co-Founder &amp; CTO, Beat The Odds (Jan 2024 to present)</dd>
+          </div>
+          <div>
+            <dt>Based</dt>
+            <dd>San Antonio, TX. Open to San Francisco and remote.</dd>
+          </div>
+        </dl>
           <div className="actions">
             <a className="button primary" href={siteConfig.linkedin}>
               Message me on LinkedIn <ArrowUpRight size={17} />

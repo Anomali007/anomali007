@@ -78,7 +78,7 @@ img {
   color: #17221f;
 }
 :focus-visible {
-  outline: 3px solid #bb3f33;
+  outline: 3px solid #fbbf24;
   outline-offset: 5px;
 }
 main:focus {
@@ -1581,4 +1581,98 @@ dl.case-meta {
     size: letter;
     margin: 0.5in;
   }
+}
+
+/* Dark brass theme: the anomali identity (black field, brass accent).
+   Token-first so every surface that reads a variable follows. Measured text
+   contrast on --bg: text 17.9:1, text-secondary 8.4:1, accent 9.0:1. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --bg-deep: #050505;
+  --surface: #131316;
+  --surface-2: #1a1a1e;
+  --text: #f4f4f5;
+  --text-secondary: #a9a9b3;
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --border: #27272c;
+  --border-light: #3d3d45;
+  --brass: #f59e0b;
+}
+::selection {
+  background: rgba(245, 158, 11, 0.35);
+  color: #fff;
+}
+.site-header {
+  background: rgba(10, 10, 11, 0.94);
+}
+.skip-link,
+.primary {
+  color: #0a0a0b;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.brand-mark,
+.name-dot,
+.row-index {
+  color: var(--accent);
+}
+.availability span {
+  background: #34d399;
+}
+.text-link {
+  text-decoration-color: #6b5320;
+}
+.work-knowmessenger,
+.work-token-holder,
+.work-mass-lead-connect {
+  background: var(--bg-deep);
+}
+.work-image-link {
+  border-color: rgba(245, 158, 11, 0.3);
+  background: var(--surface);
+}
+.prose pre {
+  background: #050505;
+  color: #e4e4e7;
+  border: 1px solid var(--border);
+}
+.prose .honesty-line {
+  border-left-color: var(--accent);
+}
+.now-facts {
+  margin: 26px 0 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.now-facts div {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.now-facts dt {
+  font-family: var(--font-code), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 2px;
+}
+.now-facts dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.intro .actions {
+  flex-wrap: wrap;
 }

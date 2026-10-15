@@ -186,7 +186,7 @@ export const projects: Project[] = [
     description:
       "Arcade games with shared TypeScript engines and separate renderers.",
     longDescription:
-      "Built arcade experiences within the Beat The Odds codebase. Game logic lives in shared TypeScript modules, separate from the rendering layers. The implementation includes City Crawl and Ball Pit.",
+      "Built arcade experiences within the Beat The Odds codebase. Game logic lives in shared TypeScript modules, separate from the rendering layers. The implementation includes City Muncher and Ball Pit.",
     techStack: ["TypeScript", "Canvas 2D", "React", "React Native"],
     highlights: [
       "Shared game logic",

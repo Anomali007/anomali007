@@ -63,7 +63,7 @@ export const caseStudies: CaseStudy[] = [
     slug: "token-holder",
     title: "Token Holder",
     discipline: "Security + agent infrastructure",
-    stage: "Private alpha",
+    stage: "Pre-release",
     headline: "An agent gets a scope. The database enforces it.",
     summary:
       "A data-access and audit layer for AI agents. PostgreSQL enforces tenant isolation itself, and audit exports are hash-chained and signed.",

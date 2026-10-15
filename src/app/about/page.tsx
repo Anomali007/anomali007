@@ -50,8 +50,20 @@ export default function About() {
             forward-deployed, and applied-AI engineering. I&apos;m based in San
             Antonio and open to San Francisco relocation or remote work.
           </p>
+          <p>
+            My path started in electrical engineering at Arizona State. I
+            taught myself Swift and shipped two small client apps in 2016,
+            went through Hack Reactor in Los Angeles in 2018 and 2019, and
+            built small automated-farming systems with IoT devices on AWS.
+            I still gravitate toward software that touches a physical or
+            operational system.
+          </p>
           <a className="text-link" href={siteConfig.linkedin}>
             Connect on LinkedIn <ArrowUpRight size={16} />
+          </a>
+          {" "}
+          <a className="text-link" href={siteConfig.github}>
+            GitHub <ArrowUpRight size={16} />
           </a>
         </div>
       </div>

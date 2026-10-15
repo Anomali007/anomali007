@@ -11,7 +11,6 @@ export function Footer() {
           <a href={siteConfig.github}>GitHub</a>
           <a href={siteConfig.linkedin}>LinkedIn</a>
           <Link href="/uses">Stack</Link>
-          <Link href="/blog">Writing archive</Link>
         </nav>
         <span className="copyright">2026</span>
       </div>
