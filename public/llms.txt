@@ -6,7 +6,6 @@ Core stack: TypeScript, JavaScript, Python, React, Next.js, Node.js, AWS, Postgr
 AI-assisted development with implementation review and verification. Rust appears only in specific Tauri/Axum projects (Token Holder, Clawnoly).
 B.S. Cybersecurity & Information Assurance at Western Governors University is in progress, expected Dec 2026.
 The MASS Lab engineering work dates from 2019; company formation in 2017 is separate. Beat The Odds role dates from January 2024.
-No adoption, revenue, or business-impact figures are claimed for any project.
 
 ## Work
 - [yachttransport.ai](https://anomali007.com/projects/yachttransport-ai): client work for Allied Yacht Transport; lead architect of the quoting and booking platform.

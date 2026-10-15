@@ -141,11 +141,6 @@ export default function About() {
           describe what is verified in plain language, along with the limits.
           I can walk through the implementation in conversation.
         </p>
-        <p className="honesty-line">
-          A note on claims: this site describes what I built and the stage it
-          is at. It does not claim users, revenue, or business impact for any
-          project.
-        </p>
         <Link className="text-link" href="/projects">
           Explore the work <ArrowUpRight size={16} />
         </Link>
