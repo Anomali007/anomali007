@@ -85,6 +85,24 @@ export const projects: Project[] = [
       "Appointment routing",
     ],
   },
+  {
+    slug: "city-muncher",
+    title: "City Muncher",
+    category: "game",
+    stage: "Live",
+    description:
+      "A browser 3D game: steer a void through a real city and swallow it, block by block.",
+    longDescription:
+      "City Muncher is a free browser game. You steer a void through a real city and swallow it, block by block. Building footprints come from OpenStreetMap open data, the city is rendered in 3D with three.js, and there are ten playable cities. It is served from a Cloudflare Worker with a D1 database.\n\nIt began as an arcade game inside the Beat The Odds app and now runs as its own site.",
+    url: "https://citymuncher.com",
+    techStack: ["TypeScript", "three.js", "Cloudflare Workers", "D1 (SQL)", "OpenStreetMap"],
+    highlights: [
+      "Real city geometry from OpenStreetMap open data",
+      "3D rendering in the browser with three.js",
+      "Served from a Cloudflare Worker with a D1 database",
+      "Ten playable cities",
+    ],
+  },
   study("knowmessenger"),
   study("token-holder"),
   study("mass-lead-connect"),
@@ -168,9 +186,9 @@ export const projects: Project[] = [
     category: "game",
     stage: "Built",
     description:
-      "Arcade games with shared TypeScript engines and separate renderers.",
+      "Arcade games inside the Beat The Odds app, with shared TypeScript engines and separate renderers.",
     longDescription:
-      "Built arcade experiences within the Beat The Odds codebase. Game logic lives in shared TypeScript modules, separate from the rendering layers. The implementation includes City Muncher and Ball Pit.",
+      "Built arcade experiences within the Beat The Odds codebase. Game logic lives in shared TypeScript modules, separate from the rendering layers. Ball Pit lives here. City Muncher began here too and is now its own project.",
     techStack: ["TypeScript", "Canvas 2D", "React", "React Native"],
     highlights: [
       "Shared game logic",

@@ -49,7 +49,7 @@ export default async function ProjectPage({
         <div className="actions">
           {project.url && (
             <a className="text-link" href={project.url}>
-              Public website <ArrowUpRight size={16} />
+              {project.category === "game" ? "Play it" : "Public website"} <ArrowUpRight size={16} />
             </a>
           )}
           {project.repoUrl && (

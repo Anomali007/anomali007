@@ -16,8 +16,8 @@ const signatures: ShowcaseItem[] = [
     kind: "city",
     title: "City Muncher",
     stage: "Live",
-    line: "Arcade games on shared TypeScript engines, with the logic kept apart from the renderers.",
-    note: "A muncher walks a street grid",
+    line: "A browser game: steer a void through a real city and swallow it, block by block.",
+    note: "A void swallows a city, block by block",
   },
   {
     kind: "notes",
@@ -65,6 +65,12 @@ const clientWork = [
 ];
 
 const moreWork = [
+  [
+    "city-muncher",
+    "City Muncher",
+    "Live game",
+    "Steer a void through a real city and swallow it, block by block. Free in the browser.",
+  ],
   [
     "clawnoly",
     "Clawnoly",

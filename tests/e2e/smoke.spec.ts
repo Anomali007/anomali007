@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const routes=["/","/projects","/about","/resume","/uses","/blog","/projects/knowmessenger","/projects/token-holder","/projects/mass-lead-connect","/projects/yachttransport-ai","/projects/beat-the-odds","/projects/clawnoly","/projects/milestorm","/projects/home-team-education","/projects/mecca-gateway","/projects/blah3","/projects/mergereel","/projects/git-tracker","/projects/bto-arcade","/projects/bto-media-kit","/projects/ai-voice-receptionist"];
+const routes=["/","/projects","/about","/resume","/uses","/blog","/projects/knowmessenger","/projects/token-holder","/projects/mass-lead-connect","/projects/yachttransport-ai","/projects/beat-the-odds","/projects/clawnoly","/projects/milestorm","/projects/home-team-education","/projects/mecca-gateway","/projects/blah3","/projects/mergereel","/projects/git-tracker","/projects/bto-arcade","/projects/city-muncher","/projects/bto-media-kit","/projects/ai-voice-receptionist"];
 const privateContact=/(?:mailto:|tel:|[\w.+-]+@[\w.-]+\.[a-z]{2,}|737[\s().-]*346[\s.-]*4569)/i;
 const retiredClaim=/Anthony Franzese|Kubernetes|Terraform|C\+\+|\d+[mh] ago|\[ STREAMING \]|pace most teams|under 100 users|50\s?%\s*(reduction|less)|30\s?%\s*(increase|more)|ACQUIRING SIGNAL|SPECIMEN|trusted by/i;
 // Case-sensitive: "go wrong" is fine, the Go language is not claimed.
@@ -204,7 +204,7 @@ test("motion: reduced motion renders static frames, no parallax or masks, same c
   await context.close();
 });
 
-const isoSlugs=['knowmessenger','token-holder','clawnoly','bto-arcade','yachttransport-ai','ai-voice-receptionist','beat-the-odds','home-team-education','mass-lead-connect'];
+const isoSlugs=['knowmessenger','token-holder','clawnoly','city-muncher','yachttransport-ai','ai-voice-receptionist','beat-the-odds','home-team-education','mass-lead-connect'];
 
 test("isometric stories: every project page mounts one, labels never collide, every beat is readable text",async({browser,page})=>{
   const vp=page.viewportSize()!;
@@ -235,8 +235,9 @@ test("home page has the architecture viewer and the system map, labelled as illu
   await page.getByRole('tab',{name:'Token Holder'}).click();
   await expect(page.getByRole('tab',{name:'Token Holder'})).toHaveAttribute('aria-selected','true');
   await expect(page.locator('.iso-viewer .story-now')).toContainText('An AI agent asks for some data');
-  await page.getByRole('button',{name:'Next step'}).click();
+  await page.locator('.iso-viewer').getByRole('button',{name:/^Go to step 2/}).click();
   await expect(page.locator('.iso-viewer .story-now')).toContainText('scoped grant');
+  await expect(page.locator('.iso-viewer .story-title')).toHaveText('It gets a scoped grant');
 });
 
 test("hero mark never sits under copy",async({page})=>{
@@ -272,4 +273,40 @@ test("isometric scene: hovering a block highlights it and shows its description"
     }
   }
   expect(['agent','grant','gate','log','data','other']).toContain(hovered);
+});
+
+
+test("story autoplays on its own while visible, and never under reduced motion",async({browser,page})=>{
+  test.skip(page.viewportSize()!.width<700,'timing check runs on desktop');
+  const base=process.env.BASE_URL||'http://localhost:3001';
+  await page.goto(base+'/projects/token-holder');
+  await page.locator('.iso-stage').scrollIntoViewIfNeeded();
+  await expect(page.locator('.story-count')).toHaveText('Step 1 of 4');
+  // No click, no hover: it must advance by itself.
+  await page.mouse.move(2,2);
+  await expect(page.locator('.story-count')).toHaveText('Step 2 of 4',{timeout:20000});
+  await expect(page.locator('.story-seg[data-state="active"] .story-fill')).toHaveCount(1);
+  const done=await page.locator('.story-steps li[data-state="done"]').count();
+  expect(done).toBeGreaterThanOrEqual(1);
+  // Reduced motion: static composition, final step shown, outline present, no autoplay.
+  const context=await browser.newContext({reducedMotion:'reduce'});
+  const rp=await context.newPage();
+  await rp.goto(base+'/projects/token-holder');
+  await rp.locator('.iso-stage').scrollIntoViewIfNeeded();
+  await expect(rp.locator('.story-count')).toHaveText('Step 4 of 4',{timeout:10000});
+  await rp.waitForTimeout(6000);
+  await expect(rp.locator('.story-count')).toHaveText('Step 4 of 4');
+  expect(await rp.locator('.story-steps li').count()).toBe(4);
+  await context.close();
+});
+
+
+test("home viewer plays a story once, then moves to the next project on its own (until touched)",async({page})=>{
+  test.skip(page.viewportSize()!.width<700,'timing check runs on desktop');
+  test.setTimeout(75000);
+  await page.goto('/');
+  await page.locator('.iso-viewer').scrollIntoViewIfNeeded();
+  await page.mouse.move(2,2);
+  await expect(page.getByRole('tab',{name:'KnowMessenger'})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByRole('tab',{name:'AI Voice Receptionist'})).toHaveAttribute('aria-selected','true',{timeout:50000});
 });

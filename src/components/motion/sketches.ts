@@ -19,9 +19,15 @@ export type SketchKind =
 /** Shared control for step-through stories: React owns it, the sketch reads it. */
 export type Ctl = {
   beat: number;
-  /** Frames during which auto-advance is paused after a manual step. */
-  hold: number;
+  /** Milliseconds of idle left after a manual step before autoplay resumes. */
+  holdMs: number;
+  /** True while the pointer or focus is on the story (autoplay waits). */
+  paused: boolean;
   onBeat?: (n: number) => void;
+  /** Fired when the story wraps from its last step back to the first. */
+  onLoop?: () => void;
+  /** Fired when autoplay starts or stops, so the progress bar can follow. */
+  onPlaying?: (playing: boolean) => void;
   redraw?: () => void;
 };
 
@@ -70,6 +76,10 @@ function seed(p: any, n: number) {
   p.noiseSeed(n);
 }
 
+const HI_: RGB = [253, 211, 77];
+function base_(p: any, env: Env, fps: number, scale = 1) {
+  return base(p, env, fps, scale);
+}
 function base(p: any, env: Env, fps: number, scale = 1) {
   p.createCanvas(
     Math.max(1, Math.round(env.el.clientWidth * scale)),
@@ -314,117 +324,120 @@ function caustics(p: any, env: Env) {
   };
 }
 
-/* City Muncher: a street grid with pellets and a muncher that walks the
-   streets, turning at intersections and eating what it meets. Hover speeds it
-   up; a click drops a fresh round of pellets and sends it to the nearest
-   intersection. */
+/* City Muncher: a void roams a city and swallows it, block by block. Hover
+   speeds it up; a click starts a fresh city and sends the void to the click. */
 function city(p: any, env: Env) {
-  const cols = 9;
-  const rows = 6;
-  let cell = 40;
-  let ox = 0;
-  let oy = 0;
-  let pellets: boolean[][] = [];
-  const m = { cx: 0, cy: 0, dx: 1, dy: 0, t: 0 };
-  let trail: { x: number; y: number }[] = [];
-  const layout = () => {
-    cell = Math.min(p.width / (cols + 1), p.height / (rows + 1));
-    ox = (p.width - cell * (cols - 1)) / 2;
-    oy = (p.height - cell * (rows - 1)) / 2;
+  type B = { x: number; y: number; w: number; h: number; ht: number; e: number };
+  let bl: B[] = [];
+  let vx = 0, vy = 0, vr = 0, base = 0;
+  let tgt: B | null = null;
+  const build = () => {
+    seed(p, 11);
+    bl = [];
+    const cols = env.mobile ? 6 : 8;
+    const rows = env.mobile ? 5 : 5;
+    const cw = p.width / (cols + 1);
+    const ch = p.height / (rows + 1);
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        const w = cw * p.random(0.42, 0.72);
+        const h = ch * p.random(0.42, 0.72);
+        bl.push({ x: (c + 1) * cw - w / 2, y: (r + 1) * ch - h / 2, w, h, ht: p.random(7, 24), e: 0 });
+      }
+    base = Math.min(cw, ch) * 0.34;
+    vr = base;
+    vx = p.width * 0.08;
+    vy = p.height * 0.12;
+    tgt = null;
   };
-  const refill = () => {
-    pellets = Array.from({ length: rows }, () =>
-      Array.from({ length: cols }, () => p.random() > 0.12),
-    );
-  };
-  const step = (dt: number) => {
-    m.t += dt * 0.07;
-    while (m.t >= 1) {
-      m.t -= 1;
-      m.cx += m.dx;
-      m.cy += m.dy;
-      pellets[m.cy][m.cx] = false;
-      const opts = (
-        [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ] as [number, number][]
-      ).filter(
-        ([dx, dy]) =>
-          m.cx + dx >= 0 &&
-          m.cx + dx < cols &&
-          m.cy + dy >= 0 &&
-          m.cy + dy < rows &&
-          !(dx === -m.dx && dy === -m.dy),
-      );
-      const fed = opts.filter(([dx, dy]) => pellets[m.cy + dy][m.cx + dx]);
-      const pool = fed.length ? fed : opts;
-      const [dx, dy] = pool[Math.floor(p.random(pool.length))];
-      m.dx = dx;
-      m.dy = dy;
-      if (pellets.flat().filter(Boolean).length < 4) refill();
+  const step = (k: number) => {
+    if (!tgt || tgt.e >= 1) {
+      let best: B | null = null;
+      let bd = 1e9;
+      for (const b of bl) {
+        if (b.e >= 1) continue;
+        const d = Math.hypot(b.x + b.w / 2 - vx, b.y + b.h / 2 - vy);
+        if (d < bd) { bd = d; best = b; }
+      }
+      tgt = best;
     }
+    if (!tgt) {
+      if (bl.every((b) => b.e >= 1)) build();
+      return;
+    }
+    const tx = tgt.x + tgt.w / 2;
+    const ty = tgt.y + tgt.h / 2;
+    const d = Math.hypot(tx - vx, ty - vy) || 1;
+    const sp = Math.min(d, 2.4 * k);
+    vx += ((tx - vx) / d) * sp;
+    vy += ((ty - vy) / d) * sp;
+    let eaten = 0;
+    for (const b of bl) {
+      const dd = Math.hypot(b.x + b.w / 2 - vx, b.y + b.h / 2 - vy);
+      if (b.e < 1 && dd < vr + Math.min(b.w, b.h) * 0.2) b.e = Math.min(1, b.e + 0.045 * k);
+      if (b.e >= 1) eaten++;
+    }
+    vr = base * (1 + (eaten / bl.length) * 0.9);
   };
   p.setup = () => {
-    base(p, env, 36);
-    seed(p, 11);
-    layout();
-    refill();
-    if (env.reduced) for (let i = 0; i < 70; i++) step(14);
+    base_(p, env, 36);
+    build();
+    if (env.reduced) for (let i = 0; i < 520; i++) step(1);
   };
   p.userResize = () => {
     p.resizeCanvas(env.el.clientWidth, env.el.clientHeight);
-    layout();
+    build();
   };
   p.draw = () => {
     while (env.clicks.length) {
       const c = env.clicks.shift()!;
-      refill();
-      m.cx = Math.min(cols - 1, Math.max(0, Math.round((c.x - ox) / cell)));
-      m.cy = Math.min(rows - 1, Math.max(0, Math.round((c.y - oy) / cell)));
-      m.t = 0;
-      trail = [];
+      build();
+      vx = c.x;
+      vy = c.y;
     }
     p.background(...INK);
-    p.stroke(...BRASS, 150);
-    p.strokeWeight(1.4);
-    for (let r = 0; r < rows; r++) p.line(ox, oy + r * cell, ox + (cols - 1) * cell, oy + r * cell);
-    for (let c = 0; c < cols; c++) p.line(ox + c * cell, oy, ox + c * cell, oy + (rows - 1) * cell);
-    p.noStroke();
-    for (let r = 0; r < rows - 1; r++)
-      for (let c = 0; c < cols - 1; c++)
-        if ((r * 7 + c * 3) % 5 < 2) {
-          p.fill(...BRASS, 30);
-          p.rect(ox + c * cell + 6, oy + r * cell + 6, cell - 12, cell - 12, 3);
-        }
-    const ctx = p.drawingContext;
-    ctx.shadowColor = "rgba(253,211,77,0.9)";
-    ctx.shadowBlur = 8;
-    for (let r = 0; r < rows; r++)
-      for (let c = 0; c < cols; c++)
-        if (pellets[r][c]) {
-          p.fill(...BRASS_HI, 240);
-          p.circle(ox + c * cell, oy + r * cell, Math.max(5, cell * 0.14));
-        }
     if (!env.reduced) step(env.hover ? 2.6 : 1);
-    const x = ox + (m.cx + m.dx * m.t) * cell;
-    const y = oy + (m.cy + m.dy * m.t) * cell;
-    trail.push({ x, y });
-    if (trail.length > 26) trail.shift();
-    ctx.shadowBlur = 0;
-    for (let i = 0; i < trail.length; i++) {
-      p.fill(...BRASS, (i / trail.length) * 110);
-      p.circle(trail[i].x, trail[i].y, cell * 0.5 * (i / trail.length));
+    // streets
+    p.stroke(...BRASS, 28);
+    p.strokeWeight(1);
+    const cols = env.mobile ? 6 : 8;
+    const rows = 5;
+    for (let c = 0; c <= cols; c++) p.line(((c + 0.5) * p.width) / (cols + 1), 0, ((c + 0.5) * p.width) / (cols + 1), p.height);
+    for (let r = 0; r <= rows; r++) p.line(0, ((r + 0.5) * p.height) / (rows + 1), p.width, ((r + 0.5) * p.height) / (rows + 1));
+    p.noStroke();
+    const ctx = p.drawingContext;
+    for (const b of [...bl].sort((a, c) => a.y - c.y)) {
+      if (b.e >= 1) continue;
+      const k = 1 - b.e;
+      const ht = b.ht * k;
+      const cxm = b.x + b.w / 2;
+      const cym = b.y + b.h / 2;
+      const w = b.w * (0.4 + 0.6 * k);
+      const h = b.h * (0.4 + 0.6 * k);
+      p.fill(60, 46, 20, 255 * k);
+      p.rect(cxm - w / 2, cym - h / 2 + ht * 0.2, w, h, 2);
+      p.fill(120, 86, 22, 255 * k);
+      p.rect(cxm - w / 2, cym - h / 2, w, h, 2);
+      p.fill(...BRASS, 200 * k);
+      p.rect(cxm - w / 2 + 2, cym - h / 2 + 2, w - 4, 2.5);
+      p.fill(...HI_, 160 * k);
+      for (let i = 0; i < 3; i++) p.rect(cxm - w / 2 + 4 + i * (w / 3.4), cym - h / 2 + h * 0.45, 3, 3);
     }
-    ctx.shadowColor = "rgba(245,158,11,1)";
-    ctx.shadowBlur = 20;
-    const open = 0.25 + 0.2 * Math.abs(Math.sin(p.frameCount * 0.3));
-    const heading = Math.atan2(m.dy, m.dx);
-    p.fill(...BRASS_HI);
-    p.arc(x, y, cell * 0.72, cell * 0.72, heading + open, heading - open + p.TWO_PI);
-    ctx.shadowBlur = 0;
+    // the void
+    ctx.save();
+    ctx.shadowColor = "rgba(245,158,11,0.9)";
+    ctx.shadowBlur = 26;
+    p.fill(3, 2, 1);
+    p.stroke(...HI_, 230);
+    p.strokeWeight(2);
+    p.circle(vx, vy, vr * 2);
+    ctx.restore();
+    p.noFill();
+    for (let i = 0; i < 3; i++) {
+      p.stroke(...BRASS, 130 - i * 30);
+      p.strokeWeight(1.3);
+      p.arc(vx, vy, vr * (1.5 - i * 0.42), vr * (1.5 - i * 0.42), (env.reduced ? 0 : p.frameCount * 0.04 * (i % 2 ? -1 : 1)) + i, (env.reduced ? 0 : p.frameCount * 0.04 * (i % 2 ? -1 : 1)) + i + 4.2);
+    }
     if (env.reduced) p.noLoop();
   };
 }
