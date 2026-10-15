@@ -121,22 +121,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "tml-cli",
-    title: "tml CLI",
-    category: "tools",
-    stage: "Internal tool, daily use",
-    description:
-      "AWS authentication and account tooling with machine-readable status and explicit handling of unknown session state.",
-    longDescription:
-      "The tml CLI is internal tooling for scoped AWS SSO login, account provisioning, and management commands. Its JSON status distinguishes usable, expired, and unknown session states so an automated caller can decide what to do next.\n\nThe implementation checks account identity and profile targets instead of trusting a profile name alone.",
-    techStack: ["TypeScript", "Node.js", "AWS SSO", "CLI"],
-    highlights: [
-      "Machine-readable JSON and documented exit codes",
-      "Explicit unknown state for session usability",
-      "Account and organization boundary checks",
-    ],
-  },
-  {
     slug: "beat-the-odds",
     title: "Beat The Odds",
     category: "saas",

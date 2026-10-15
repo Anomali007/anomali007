@@ -10,7 +10,7 @@ The MASS Lab engineering work dates from 2019; company formation in 2017 is sepa
 ## Work
 - [yachttransport.ai](https://anomali007.com/projects/yachttransport-ai): client work for Allied Yacht Transport; lead architect of the quoting and booking platform.
 - [KnowMessenger](https://anomali007.com/projects/knowmessenger): shared inventory for account export and deletion.
-- [Token Holder](https://anomali007.com/projects/token-holder): tenant isolation and tamper-evident audit exports.
+- [Token Holder](https://anomali007.com/projects/token-holder): access control and an audit trail for AI agents.
 - [MASS Lab Connect](https://anomali007.com/projects/mass-lead-connect) (formerly MASS Lead Connect): structured interview assembly with attributed findings and human causal judgment.
 - [All work](https://anomali007.com/projects)
 - [About](https://anomali007.com/about)

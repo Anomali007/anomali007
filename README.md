@@ -97,7 +97,6 @@ GitHub's own contribution graph further down this page is the unedited version.
 | **Clawnoly** | Claude Code orchestrator and terminal harness. Tauri v2 desktop app for grouped sessions, MCP-bridged agent coordination, a sideline queue for human decisions, YAML-driven dashboards. |
 | **[Blah³](https://github.com/Anomali007/local-voice-toolkit)** | Native macOS speech-to-text and text-to-speech, 100% offline on Apple Silicon. Rust and Tauri with CoreML-accelerated Whisper models. My first Rust project. |
 | **MergeReel** | GitHub app that turns pull requests into video summaries with Remotion. Stripe billing, org-level repo access. |
-| **tml-cli** | Org CLI with security hardening, multi-user profile access control and provisioning commands. |
 | **[git-tracker](https://github.com/Anomali007/git-tracker)** | Activity dashboard for commits, PRs, issues and language stats across repos. |
 
 </details>

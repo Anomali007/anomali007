@@ -5,7 +5,7 @@ const destinations: Record<string, string> = {
   "design-in-image-build-in-claude-code": "/uses",
   "token-holder-trust-fabric": "/projects/token-holder",
   "three-thousand-commits": "/about",
-  "mfa-every-time": "/projects/tml-cli",
+  "mfa-every-time": "/projects",
 };
 export const dynamicParams = false;
 export function generateStaticParams() {

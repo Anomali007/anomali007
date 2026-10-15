@@ -2407,3 +2407,111 @@ body::after {
 .iso-scene > * {
   min-width: 0;
 }
+
+/* Isometric stories: caption, steppers, step list. */
+.iso-story {
+  margin: 8px 0 48px;
+}
+.story-now {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 4px 0 14px;
+  min-height: 5.6em;
+}
+.story-count {
+  display: block;
+  font-family: var(--font-code), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.story-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.story-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-light);
+  background: transparent;
+  color: var(--text);
+  border-radius: 50%;
+  transition: border-color 0.2s, background 0.2s;
+}
+.story-btn:hover {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.12);
+}
+.story-dots {
+  display: flex;
+  gap: 8px;
+}
+.story-dot {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: transparent;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.story-dot[aria-current="step"] {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+}
+.story-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.story-steps li[data-current="true"] {
+  color: var(--text);
+}
+.story-steps li::marker {
+  color: var(--accent);
+  font-family: var(--font-code), monospace;
+}
+@media (max-width: 860px) {
+  .story-now {
+    font-size: 16px;
+    min-height: 6.5em;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --bg-deep: #fff;
+    --surface: #fff;
+    --text: #111;
+    --text-secondary: #333;
+    --accent: #7a4a00;
+    --border: #ccc;
+    --border-light: #bbb;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body::before,
+  body::after,
+  .scroll-mark,
+  .page-iris,
+  .cursor-ring,
+  .draw-rule {
+    display: none !important;
+  }
+  [data-rv] {
+    opacity: 1 !important;
+  }
+}

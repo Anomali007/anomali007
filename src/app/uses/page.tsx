@@ -44,8 +44,8 @@ export default function Uses() {
           <h2>AI-assisted engineering</h2>
           <p>
             I use Claude Code and Codex, with explicit task boundaries,
-            implementation review, and tests. Clawnoly and the tml CLI are tools
-            I built to support that workflow.
+            implementation review, and tests. Clawnoly is a tool I built to
+            support that workflow.
           </p>
           <p>
             Token Holder and Clawnoly include Rust components built with Tauri

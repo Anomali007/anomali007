@@ -11,15 +11,14 @@ export function SystemMap() {
           kind="iso"
           diagram="system"
           disposeOffscreen
-          label="Isometric illustration of how the projects relate: Clawnoly and the tml CLI are tooling, Token Holder is agent infrastructure, and the products sit on top."
+          label="Isometric illustration of how the projects relate to the person who builds them: Mali, the Clawnoly agent workspace he builds with, and the products and client work."
         />
-        <p className="iso-hint">Hover a block. Drag to tilt.</p>
+        <p className="iso-hint">Hover a prop. Drag to tilt.</p>
       </div>
       <figcaption className="iso-legend">
         <p className="eyebrow">{dg.caption}</p>
         <p className="iso-note">
-          Dashed lines show tooling I use while building. Solid lines show a
-          direct technical link.
+          Dashed lines show a tool I use while building the products.
         </p>
         {[...dg.layers].reverse().map((l) => (
           <div key={l.id} className="iso-legend-layer">

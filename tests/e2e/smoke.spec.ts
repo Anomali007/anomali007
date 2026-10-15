@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-const routes=["/","/projects","/about","/resume","/uses","/blog","/projects/knowmessenger","/projects/token-holder","/projects/mass-lead-connect","/projects/yachttransport-ai","/projects/beat-the-odds","/projects/clawnoly","/projects/tml-cli","/projects/milestorm","/projects/home-team-education","/projects/mecca-gateway","/projects/blah3","/projects/mergereel","/projects/git-tracker","/projects/bto-arcade","/projects/bto-media-kit","/projects/ai-voice-receptionist"];
+const routes=["/","/projects","/about","/resume","/uses","/blog","/projects/knowmessenger","/projects/token-holder","/projects/mass-lead-connect","/projects/yachttransport-ai","/projects/beat-the-odds","/projects/clawnoly","/projects/milestorm","/projects/home-team-education","/projects/mecca-gateway","/projects/blah3","/projects/mergereel","/projects/git-tracker","/projects/bto-arcade","/projects/bto-media-kit","/projects/ai-voice-receptionist"];
 const privateContact=/(?:mailto:|tel:|[\w.+-]+@[\w.-]+\.[a-z]{2,}|737[\s().-]*346[\s.-]*4569)/i;
 const retiredClaim=/Anthony Franzese|Kubernetes|Terraform|C\+\+|\d+[mh] ago|\[ STREAMING \]|pace most teams|under 100 users|50\s?%\s*(reduction|less)|30\s?%\s*(increase|more)|ACQUIRING SIGNAL|SPECIMEN|trusted by/i;
 // Case-sensitive: "go wrong" is fine, the Go language is not claimed.
 const goLanguage=/\bGo\b|\bGolang\b/;
 // Private repositories: no code paths, test names, repo links, or PR numbers.
 const privateCode=/\.rs\b|\.test\.ts|src\/lib\/account|packages\/@mlc|apps\/desktop|src-tauri|the-mass-lab\/|the-wallet#|postgres_rls|_detects_|causal-leads|textsScanned|seatTokens|\bPR ?#\d+/i;
+const tmlInternals=/tml CLI|\bSSO\b|describe-organization|denylist|isolation detector|usable JSON|exit code|AWS Organization/i;
 const oldProductName=/(?<!formerly )MASS Lead Connect/i;
 
 test("claim, contact, and private-code guards reject their negative controls",()=>{
@@ -43,6 +44,7 @@ test("all public pages render with canonical metadata and no private contact, pr
     expect(text,path).not.toMatch(retiredClaim);
     expect(text,path).not.toMatch(goLanguage);
     expect(text,path).not.toMatch(oldProductName);
+    expect(html,path).not.toMatch(tmlInternals);
     expect(text,path).not.toContain('—');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);
   }
@@ -202,9 +204,9 @@ test("motion: reduced motion renders static frames, no parallax or masks, same c
   await context.close();
 });
 
-const isoSlugs=['knowmessenger','token-holder','clawnoly','bto-arcade','yachttransport-ai','ai-voice-receptionist','beat-the-odds','home-team-education','mass-lead-connect','tml-cli'];
+const isoSlugs=['knowmessenger','token-holder','clawnoly','bto-arcade','yachttransport-ai','ai-voice-receptionist','beat-the-odds','home-team-education','mass-lead-connect'];
 
-test("isometric illustrations: every project page mounts one, labels never collide, legend is readable text",async({browser,page})=>{
+test("isometric stories: every project page mounts one, labels never collide, every beat is readable text",async({browser,page})=>{
   const vp=page.viewportSize()!;
   const context=await browser.newContext({viewport:vp,reducedMotion:'reduce'});
   const p=await context.newPage();
@@ -217,8 +219,9 @@ test("isometric illustrations: every project page mounts one, labels never colli
     await expect.poll(()=>sketch.getAttribute('data-label-overlaps'),{timeout:10000,message:slug}).not.toBeNull();
     expect(await sketch.getAttribute('data-label-overlaps'),slug+' label overlaps').toBe('0');
     expect(await sketch.getAttribute('data-label-outside'),slug+' labels outside canvas').toBe('0');
-    expect(await p.locator('.iso-legend li').count()).toBeGreaterThan(4);
-    await expect(p.locator('.iso-legend .eyebrow')).toHaveText(/Illustration of the architecture/);
+    expect(await p.locator('.story-steps li').count(),slug+' beats').toBeGreaterThanOrEqual(3);
+    expect(await p.locator('.story-steps li').count(),slug+' beats').toBeLessThanOrEqual(5);
+    await expect(p.locator('.iso-legend .eyebrow')).toHaveText(/Illustration of how it works/);
   }
   expect(errors).toEqual([]);
   await context.close();
@@ -226,12 +229,14 @@ test("isometric illustrations: every project page mounts one, labels never colli
 
 test("home page has the architecture viewer and the system map, labelled as illustrations",async({page})=>{
   await page.goto('/');
-  await expect(page.getByRole('tablist',{name:'Choose a project architecture'})).toBeVisible();
-  expect(await page.getByRole('tab').count()).toBe(10);
+  await expect(page.getByRole('tablist',{name:'Choose a project'})).toBeVisible();
+  expect(await page.getByRole('tab').count()).toBe(9);
   await expect(page.locator('.system-map .iso-legend .eyebrow')).toHaveText(/Illustration of how the projects relate/);
-  await page.getByRole('tab',{name:'tml CLI'}).click();
-  await expect(page.getByRole('tab',{name:'tml CLI'})).toHaveAttribute('aria-selected','true');
-  await expect(page.locator('.iso-viewer .iso-legend')).toContainText('status --json');
+  await page.getByRole('tab',{name:'Token Holder'}).click();
+  await expect(page.getByRole('tab',{name:'Token Holder'})).toHaveAttribute('aria-selected','true');
+  await expect(page.locator('.iso-viewer .story-now')).toContainText('An AI agent asks for some data');
+  await page.getByRole('button',{name:'Next step'}).click();
+  await expect(page.locator('.iso-viewer .story-now')).toContainText('scoped grant');
 });
 
 test("hero mark never sits under copy",async({page})=>{
@@ -266,5 +271,5 @@ test("isometric scene: hovering a block highlights it and shows its description"
       hovered=(await page.locator('.iso-stage .sketch').getAttribute('data-hover'))||'';
     }
   }
-  expect(['chain','export','pg','vault','axum','mcp','wallet','cli']).toContain(hovered);
+  expect(['agent','grant','gate','log','data','other']).toContain(hovered);
 });

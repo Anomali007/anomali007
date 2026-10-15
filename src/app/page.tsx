@@ -30,8 +30,8 @@ const signatures: ShowcaseItem[] = [
     kind: "chain",
     title: "Token Holder",
     stage: "Pre-release",
-    line: "Hash-chained, signed audit exports for AI agents.",
-    note: "Edit one block and every later link breaks",
+    line: "Access control and an audit trail for AI agents.",
+    note: "Every read and write is logged",
   },
   {
     kind: "agents",
@@ -72,12 +72,6 @@ const moreWork = [
     "A desktop workspace for coordinating coding agents and human decisions.",
   ],
   [
-    "tml-cli",
-    "tml CLI",
-    "Developer tooling",
-    "AWS authentication tooling with a machine-readable status an agent can trust.",
-  ],
-  [
     "beat-the-odds",
     "Beat The Odds",
     "Full-stack systems",
@@ -95,16 +89,16 @@ const practices = [
     "A store that could not be read, or a scan that never ran, must not look clean.",
   ],
   [
-    "Enforce tenant isolation in the database, not only in the app.",
-    "Row-level security holds even when a query forgets its tenant filter.",
+    "Keep one customer's data out of another's reach.",
+    "Isolation is checked at the data layer, not only in application code.",
   ],
   [
     "Treat a silently skipped test as a failure.",
     "If the database a test needs is missing, the run stops instead of passing.",
   ],
   [
-    "Keep a tamper-evident, signed audit trail, and say what it cannot prove.",
-    "Hash-chained records and signed exports, with the limits written down.",
+    "Keep an audit trail that shows tampering, and say what it cannot prove.",
+    "Every record is logged, with the limits written down.",
   ],
   [
     "Test the build that actually ships.",

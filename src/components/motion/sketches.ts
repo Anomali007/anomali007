@@ -16,6 +16,15 @@ export type SketchKind =
   | "caustics"
   | "iso";
 
+/** Shared control for step-through stories: React owns it, the sketch reads it. */
+export type Ctl = {
+  beat: number;
+  /** Frames during which auto-advance is paused after a manual step. */
+  hold: number;
+  onBeat?: (n: number) => void;
+  redraw?: () => void;
+};
+
 export type Env = {
   /** True when the visitor asked for reduced motion: draw one still frame. */
   reduced: boolean;
@@ -36,6 +45,8 @@ export type Env = {
   /** Drag-driven camera offsets for isometric scenes. */
   cam: { yaw: number; tilt: number };
   dragging: boolean;
+  /** Story control (kind "iso" with beats). */
+  ctl?: Ctl;
 };
 
 import { iso } from "./iso";
@@ -509,7 +520,7 @@ function notes(p: any, env: Env) {
   };
 }
 
-/* Token Holder: a hash chain. Each block carries the hash of the one before
+/* Token Holder: a log of linked records. Each block follows the one before
    it. Edit one block and every later link breaks, which is what
    "tamper-evident" means. Hover scrolls faster; a click edits the block you
    clicked. */
@@ -595,11 +606,9 @@ function chain(p: any, env: Env) {
       ctx.shadowBlur = 0;
       p.noStroke();
       p.fill(...(edited ? BRASS_HI : col), 255);
-      p.text("hash " + (edited ? "ffffff" : blocks[i].h), x + 10, y + 12);
+      p.text("record " + String(i % 100).padStart(2, "0"), x + 10, y + 12);
       p.fill(...col, 190);
-      p.text("prev " + blocks[i].prev, x + 10, y + 12 + ts * 1.7);
-      p.fill(...(edited ? BRASS_HI : col), 255);
-      p.text(edited ? "edited" : broken ? "link broken" : "signed", x + 10, y + 12 + ts * 3.4);
+      p.text(edited ? "changed" : broken ? "flagged" : "logged", x + 10, y + 12 + ts * 1.7);
     }
     if (env.reduced) p.noLoop();
   };

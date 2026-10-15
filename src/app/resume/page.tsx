@@ -120,14 +120,8 @@ export default function Resume() {
             queue.
           </p>
           <p>
-            <strong>Token Holder:</strong> agent data-access layer with
-            PostgreSQL tenant isolation and signed, hash-chained audit exports.
-            Rust/Axum and Tauri implementation.
-          </p>
-          <p>
-            <strong>tml CLI:</strong> internal AWS auth tooling with
-            machine-readable status, explicit unknown states, and organization
-            boundary checks.
+            <strong>Token Holder:</strong> access control and an audit trail
+            for AI agents. Rust/Axum and Tauri implementation.
           </p>
         </section>
         <section>

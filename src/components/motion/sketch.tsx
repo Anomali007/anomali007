@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import type { Env, SketchKind } from "./sketches";
+import type { Ctl, Env, SketchKind } from "./sketches";
 
 /**
  * Mounts one p5 sketch. p5 is dynamically imported on first sight, so it
@@ -17,6 +17,7 @@ export function Sketch({
   desktopOnly = false,
   diagram,
   disposeOffscreen = false,
+  control,
 }: {
   kind: SketchKind;
   label?: string;
@@ -29,6 +30,8 @@ export function Sketch({
   diagram?: string;
   /** Destroy the p5 instance shortly after it leaves the screen. */
   disposeOffscreen?: boolean;
+  /** Step-through control for isometric stories. */
+  control?: Ctl;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const activeRef = useRef(active);
@@ -60,6 +63,7 @@ export function Sketch({
       assembled: false,
       cam: { yaw: 0, tilt: 0 },
       dragging: false,
+      ctl: control,
     };
     let disposeTimer = 0;
 
@@ -200,7 +204,7 @@ export function Sketch({
       instance = null;
       api.current = null;
     };
-  }, [kind, trackWindowPointer, desktopOnly, diagram, disposeOffscreen]);
+  }, [kind, trackWindowPointer, desktopOnly, diagram, disposeOffscreen, control]);
 
   return (
     <div
