@@ -6,13 +6,14 @@ import { caseStudies } from "@/content/case-studies";
 import { FlowPlate } from "@/components/flow-plate";
 import { Sketch } from "@/components/motion/sketch";
 import { Reveal, HeroParallax } from "@/components/motion/scroll-motion";
+import { IrisDivider } from "@/components/motion/iris-divider";
 import { Showcase, type ShowcaseItem } from "@/components/motion/showcase";
 
 const signatures: ShowcaseItem[] = [
   {
     kind: "city",
     title: "City Muncher",
-    stage: "Built",
+    stage: "Live",
     line: "Arcade games on shared TypeScript engines, with the logic kept apart from the renderers.",
     note: "A muncher walks a street grid",
   },
@@ -133,6 +134,7 @@ export default function Home() {
             <Sketch kind="hero" trackWindowPointer />
           </HeroParallax>
         </div>
+        <div className="hero-scrim" aria-hidden="true" />
       <section className="intro wrap" aria-labelledby="intro-title">
         <div className="intro-top">
           <p className="eyebrow">Full-stack / Applied AI</p>
@@ -182,6 +184,7 @@ export default function Home() {
           <p className="eyebrow">Client delivery</p>
           <WorkLines items={clientWork} />
         </div>
+        <IrisDivider />
         {caseStudies.map((study, i) => (
           <article
             className={`work-feature work-${study.slug}`}
@@ -223,7 +226,9 @@ export default function Home() {
           </article>
         ))}
       </section>
+      <IrisDivider />
       <Showcase items={signatures} />
+      <IrisDivider />
       <section className="wrap section-space" aria-labelledby="more-work">
         <div className="section-title">
           <div>
@@ -236,6 +241,8 @@ export default function Home() {
         </div>
         <WorkLines items={moreWork} />
       </section>
+      <IrisDivider />
+      <Reveal>
       <section className="method-band" aria-labelledby="method-title">
         <div className="wrap method-grid">
           <div>
@@ -274,6 +281,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </Reveal>
+      <div className="contact-stage">
+        <div className="contact-caustics" aria-hidden="true">
+          <Sketch kind="caustics" desktopOnly />
+        </div>
       <section className="wrap contact-section" id="contact">
         <div>
           <p className="eyebrow">The next chapter</p>
@@ -314,6 +326,7 @@ export default function Home() {
           className="portrait"
         />
       </section>
+      </div>
     </>
   );
 }

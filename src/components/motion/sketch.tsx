@@ -14,12 +14,15 @@ export function Sketch({
   className = "",
   active = true,
   trackWindowPointer = false,
+  desktopOnly = false,
 }: {
   kind: SketchKind;
   label?: string;
   className?: string;
   active?: boolean;
   trackWindowPointer?: boolean;
+  /** Skip entirely on phone widths (heavy decorative accents). */
+  desktopOnly?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const activeRef = useRef(active);
@@ -38,7 +41,9 @@ export function Sketch({
     let everVisible = false;
     let cancelled = false;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const env: Env = { reduced, pointer: null, el };
+    const mobile = window.matchMedia("(max-width: 860px)").matches;
+    if (desktopOnly && mobile) return;
+    const env: Env = { reduced, mobile, pointer: null, hover: false, clicks: [], el };
 
     const sync = () => {
       if (!instance || reduced) return;
@@ -99,9 +104,27 @@ export function Sketch({
     const target: HTMLElement | Window = trackWindowPointer ? window : el;
     target.addEventListener("pointermove", onMove as EventListener, { passive: true });
     target.addEventListener("pointerleave", onLeave);
+    const onEnter = () => {
+      env.hover = true;
+    };
+    const onOut = () => {
+      env.hover = false;
+    };
+    const onDown = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      env.clicks.push({ x: e.clientX - r.left, y: e.clientY - r.top });
+      if (env.clicks.length > 4) env.clicks.shift();
+    };
+    el.addEventListener("pointerenter", onEnter);
+    el.addEventListener("pointerleave", onOut);
+    el.addEventListener("pointerdown", onDown);
     const ro = new ResizeObserver(() => {
-      const inst = instance as unknown as { resizeCanvas?: (w: number, h: number) => void } | null;
-      inst?.resizeCanvas?.(el.clientWidth, el.clientHeight);
+      const inst = instance as unknown as {
+        userResize?: () => void;
+        resizeCanvas?: (w: number, h: number) => void;
+      } | null;
+      if (inst?.userResize) inst.userResize();
+      else inst?.resizeCanvas?.(el.clientWidth, el.clientHeight);
     });
     ro.observe(el);
 
@@ -112,11 +135,14 @@ export function Sketch({
       document.removeEventListener("visibilitychange", onVis);
       target.removeEventListener("pointermove", onMove as EventListener);
       target.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("pointerenter", onEnter);
+      el.removeEventListener("pointerleave", onOut);
+      el.removeEventListener("pointerdown", onDown);
       instance?.remove();
       instance = null;
       api.current = null;
     };
-  }, [kind, trackWindowPointer]);
+  }, [kind, trackWindowPointer, desktopOnly]);
 
   return (
     <div

@@ -1697,8 +1697,8 @@ dl.case-meta {
   inset: 0 0 0 0;
   z-index: -1;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 70% 40%, #000 30%, transparent 85%);
-  mask-image: radial-gradient(ellipse 80% 90% at 70% 40%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 95% 100% at 62% 40%, #000 45%, transparent 92%);
+  mask-image: radial-gradient(ellipse 95% 100% at 62% 40%, #000 45%, transparent 92%);
 }
 .hero-parallax {
   position: absolute;
@@ -1724,7 +1724,7 @@ dl.case-meta {
   --p: 1;
   --n: 5;
   position: relative;
-  height: calc(var(--n) * 90vh);
+  height: calc(var(--n) * 60vh);
   border-top: 1px solid var(--border);
   background: var(--bg-deep);
 }
@@ -1831,7 +1831,7 @@ dl.case-meta {
 }
 @media (max-width: 860px) {
   .showcase {
-    height: calc(var(--n) * 70vh);
+    height: calc(var(--n) * 55vh);
   }
   .showcase-grid {
     grid-template-columns: 1fr;
@@ -1898,5 +1898,344 @@ dl.case-meta {
   }
   .showcase-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Motion pass 2: hero scrim and intro, page-wide choreography ---------- */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 48% 62% at 24% 60%, rgba(10, 10, 11, 0.86), transparent 72%),
+    radial-gradient(ellipse 30% 34% at 76% 72%, rgba(10, 10, 11, 0.86), transparent 76%);
+}
+.hero-stage .intro {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro h1 {
+    position: relative;
+    animation: name-in 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  }
+  .intro h1::after {
+    content: "";
+    position: absolute;
+    top: 6%;
+    bottom: 6%;
+    width: 3px;
+    background: var(--accent-hover);
+    box-shadow: 0 0 22px 4px rgba(245, 158, 11, 0.7);
+    animation: scan 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  }
+  .intro-copy,
+  .intro-detail,
+  .intro-top {
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+  }
+  .intro-top {
+    animation-delay: 0.1s;
+  }
+}
+@keyframes name-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes scan {
+  0% { left: 0; opacity: 1; }
+  92% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Reveals: opacity only, so they never fight parallax or tilt transforms. */
+html[data-motion="on"] [data-rv]:not(h2):not([data-in]) {
+  opacity: 0;
+}
+html[data-motion="on"] [data-rv]:not(h2) {
+  transition: opacity 0.9s ease;
+}
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.w > span {
+  display: inline-block;
+  transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 70ms);
+}
+html[data-motion="on"] h2[data-rv]:not([data-in]) .w > span {
+  transform: translate3d(0, 112%, 0);
+}
+
+/* Brass rules that draw as their section arrives. */
+.work-feature,
+.contact-section,
+.section-space,
+.education,
+.showcase {
+  position: relative;
+}
+.draw-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), rgba(245, 158, 11, 0.08) 80%);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+  transform-origin: left center;
+  pointer-events: none;
+}
+html[data-motion="on"] [data-rv]:not([data-in]) > .draw-rule {
+  transform: scaleX(0);
+}
+html[data-motion="on"] [data-rv] > .draw-rule {
+  transition: transform 1.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Tilt with a light sheen (fine pointers only; set by script). */
+[data-tilt] {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translate3d(0, var(--lift, 0px), 0);
+  transition: transform 0.28s ease-out, box-shadow 0.28s;
+  will-change: transform;
+}
+[data-tilt][data-hot="1"] {
+  --lift: -3px;
+  box-shadow: 0 18px 44px -18px rgba(245, 158, 11, 0.35);
+}
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(253, 211, 77, 0.16),
+    transparent 62%
+  );
+}
+[data-tilt][data-hot="1"]::after {
+  opacity: 1;
+}
+
+/* Magnetic buttons. */
+.button {
+  translate: var(--tx, 0px) var(--ty, 0px);
+  transition: translate 0.18s ease-out, background-color 0.2s, border-color 0.2s;
+}
+
+/* Brass cursor ring (fine pointers; the native cursor stays). */
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgba(245, 158, 11, 0.9);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 200;
+  opacity: 0;
+  transition: width 0.22s, height 0.22s, opacity 0.25s, background 0.22s;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+}
+.cursor-ring[data-on="1"] {
+  opacity: 1;
+}
+.cursor-ring[data-big="1"] {
+  width: 62px;
+  height: 62px;
+  background: rgba(245, 158, 11, 0.12);
+}
+.cursor-ring[data-down="1"] {
+  width: 22px;
+  height: 22px;
+}
+@media (pointer: coarse) {
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* Scroll-progress mark. */
+.scroll-mark {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 52px;
+  z-index: 60;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.35));
+}
+html:not([data-motion="on"]) .scroll-mark {
+  display: none;
+}
+.scroll-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.sm-track,
+.sm-fill {
+  fill: none;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.sm-track {
+  stroke: rgba(245, 158, 11, 0.2);
+}
+.sm-fill {
+  stroke: var(--accent-hover);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--page-p, 0));
+}
+.sm-a, .sm-b, .sm-c {
+  fill: var(--accent-hover);
+}
+.sm-a { opacity: clamp(0.15, calc(var(--page-p, 0) * 4), 1); }
+.sm-b { opacity: clamp(0.15, calc((var(--page-p, 0) - 0.3) * 4), 1); }
+.sm-c { opacity: clamp(0.15, calc((var(--page-p, 0) - 0.6) * 4), 1); }
+@media (max-width: 860px) {
+  .scroll-mark {
+    width: 36px;
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+/* Iris dividers between major sections. */
+.iris-divider {
+  --p: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 36px 0;
+  overflow: hidden;
+}
+.iris-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+  transform: scaleX(var(--p));
+  transform-origin: right center;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+.iris-line.r {
+  background: linear-gradient(270deg, transparent, var(--accent));
+  transform-origin: left center;
+}
+.iris-mark {
+  width: 58px;
+  flex: none;
+  color: var(--accent);
+  transform: scale(calc(0.35 + var(--p) * 0.65));
+  opacity: calc(0.25 + var(--p) * 0.75);
+  filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.55));
+}
+
+/* Grain and vignette for cohesion. Static, compositor-only. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+body::before {
+  z-index: 88;
+  background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.5));
+}
+body::after {
+  z-index: 89;
+  opacity: 0.09;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .75  0 0 0 0 .35  0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* Route transition: an iris opens over the new page. */
+@property --r {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.page-iris {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--bg);
+  --r: 0%;
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, transparent var(--r), #000 calc(var(--r) + 1.5%));
+  mask-image: radial-gradient(circle at 50% 42%, transparent var(--r), #000 calc(var(--r) + 1.5%));
+}
+.page-iris.run {
+  animation: iris-open 0.85s cubic-bezier(0.65, 0, 0.25, 1);
+}
+@keyframes iris-open {
+  0% { --r: 0%; opacity: 1; }
+  99% { --r: 140%; opacity: 1; }
+  100% { --r: 140%; opacity: 0; }
+}
+
+/* Caustics accents. */
+.showcase-caustics,
+.contact-caustics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.3;
+}
+.showcase-caustics {
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 70% 50%, #000, transparent 85%);
+  mask-image: radial-gradient(ellipse 80% 80% at 70% 50%, #000, transparent 85%);
+}
+.contact-caustics {
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 85%);
+  mask-image: linear-gradient(90deg, transparent 20%, #000 85%);
+}
+.showcase-grid,
+.contact-section {
+  position: relative;
+  z-index: 1;
+}
+.contact-stage {
+  position: relative;
+  overflow: hidden;
+}
+.showcase-panel .sketch {
+  cursor: pointer;
+}
+@media (max-width: 860px) {
+  .showcase-caustics,
+  .contact-caustics {
+    display: none;
+  }
+  body::before {
+    background: radial-gradient(ellipse at 50% 45%, transparent 65%, rgba(0, 0, 0, 0.4));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-iris,
+  .cursor-ring {
+    display: none;
+  }
+  [data-tilt] {
+    transform: none;
   }
 }

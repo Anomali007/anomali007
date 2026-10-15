@@ -51,6 +51,9 @@ export function Showcase({ items }: { items: ShowcaseItem[] }) {
       aria-labelledby="showcase-title"
     >
       <div className="showcase-sticky">
+        <div className="showcase-caustics" aria-hidden="true">
+          <Sketch kind="caustics" desktopOnly />
+        </div>
         <div className="wrap showcase-grid">
           <div className="showcase-copy">
             <p className="eyebrow">Signatures</p>

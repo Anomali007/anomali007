@@ -166,7 +166,7 @@ test("motion: p5 sketches mount, pause offscreen, and the showcase scrolls witho
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.goto('/');
   await expect(page.locator('.hero-canvas canvas')).toHaveCount(1,{timeout:10000});
-  expect(await page.locator('[data-sketch]').count()).toBe(6);
+  expect(await page.locator('[data-sketch]').count()).toBeGreaterThanOrEqual(6);
   const box=await page.locator('.hero-canvas canvas').boundingBox();
   expect(box!.width).toBeGreaterThan(200);
   // The sticky showcase is tall, wipes panels via --p, and mounts sketches when reached.
