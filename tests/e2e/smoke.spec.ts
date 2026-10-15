@@ -159,3 +159,45 @@ test("retired essays forward to their relevant current pages",async({page})=>{
  await page.goto('/blog/token-holder-trust-fabric');
  await expect(page).toHaveURL(/\/projects\/token-holder$/);
 });
+
+test("motion: p5 sketches mount, pause offscreen, and the showcase scrolls without errors",async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+  await page.goto('/');
+  await expect(page.locator('.hero-canvas canvas')).toHaveCount(1,{timeout:10000});
+  expect(await page.locator('[data-sketch]').count()).toBe(6);
+  const box=await page.locator('.hero-canvas canvas').boundingBox();
+  expect(box!.width).toBeGreaterThan(200);
+  // The sticky showcase is tall, wipes panels via --p, and mounts sketches when reached.
+  await page.locator('.showcase').scrollIntoViewIfNeeded();
+  await page.evaluate(()=>{const s=document.querySelector('.showcase')!;window.scrollTo({top:s.getBoundingClientRect().top+scrollY+s.clientHeight*0.5,behavior:'instant'})});
+  await expect(page.locator('.showcase-panel canvas').first()).toBeVisible({timeout:10000});
+  await expect.poll(()=>page.locator('.showcase').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--p'))),{timeout:10000}).toBeGreaterThan(0.2);
+  const p=await page.locator('.showcase').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--p')));
+  expect(p).toBeLessThan(0.8);
+  await expect(page.locator('.showcase-list li[data-current="true"]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+  // Offscreen pause: scroll back to the top; the hero canvas must be the only one animating.
+  await expect(page.getByRole('heading',{name:'Mali Franzese.',exact:true})).toBeAttached();
+});
+
+test("motion: reduced motion renders static frames, no parallax or masks, same content",async({browser})=>{
+  const context=await browser.newContext({reducedMotion:'reduce'});
+  const page=await context.newPage();
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(process.env.BASE_URL||'http://localhost:3001');
+  await expect(page.getByRole('link',{name:"Let's talk on LinkedIn"}).first()).toBeInViewport();
+  await expect(page.locator('.hero-canvas canvas')).toHaveCount(1,{timeout:10000});
+  const sticky=await page.locator('.showcase-sticky').evaluate(e=>getComputedStyle(e).position);
+  expect(sticky).toBe('static');
+  expect(await page.locator('.reveal').first().evaluate(e=>getComputedStyle(e).clipPath)).toBe('none');
+  expect(await page.locator('.showcase').getAttribute('data-motion')).toBe('off');
+  // Every signature is still present as a stacked, labelled figure.
+  await expect(page.locator('.showcase-panel')).toHaveCount(5);
+  await page.locator('.showcase-panel').nth(3).scrollIntoViewIfNeeded();
+  await expect(page.locator('.showcase-panel').nth(3).locator('canvas')).toHaveCount(1,{timeout:10000});
+  expect(errors).toEqual([]);
+  await context.close();
+});

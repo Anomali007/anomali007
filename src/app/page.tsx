@@ -4,6 +4,47 @@ import { ArrowDown, ArrowUpRight, FileText } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 import { caseStudies } from "@/content/case-studies";
 import { FlowPlate } from "@/components/flow-plate";
+import { Sketch } from "@/components/motion/sketch";
+import { Reveal, HeroParallax } from "@/components/motion/scroll-motion";
+import { Showcase, type ShowcaseItem } from "@/components/motion/showcase";
+
+const signatures: ShowcaseItem[] = [
+  {
+    kind: "city",
+    title: "City Muncher",
+    stage: "Built",
+    line: "Arcade games on shared TypeScript engines, with the logic kept apart from the renderers.",
+    note: "A muncher walks a street grid",
+  },
+  {
+    kind: "notes",
+    title: "KnowMessenger",
+    stage: "Deployed",
+    line: "An AI workspace over your own notes and files.",
+    note: "Notes thread to the notes they relate to",
+  },
+  {
+    kind: "chain",
+    title: "Token Holder",
+    stage: "Pre-release",
+    line: "Hash-chained, signed audit exports for AI agents.",
+    note: "Edit one block and every later link breaks",
+  },
+  {
+    kind: "agents",
+    title: "Clawnoly",
+    stage: "Internal tool, daily use",
+    line: "A desktop workspace where coding agents hand decisions to a person.",
+    note: "Agent packets stream in, some held for a human",
+  },
+  {
+    kind: "wave",
+    title: "AI Voice Receptionist",
+    stage: "Client work, deployed",
+    line: "Inbound call handling, qualification, and appointment routing.",
+    note: "A call heard as speech and silence",
+  },
+];
 
 const clientWork = [
   [
@@ -86,6 +127,12 @@ function WorkLines({ items }: { items: string[][] }) {
 export default function Home() {
   return (
     <>
+      <div className="hero-stage">
+        <div className="hero-canvas" aria-hidden="true">
+          <HeroParallax>
+            <Sketch kind="hero" trackWindowPointer />
+          </HeroParallax>
+        </div>
       <section className="intro wrap" aria-labelledby="intro-title">
         <div className="intro-top">
           <p className="eyebrow">Full-stack / Applied AI</p>
@@ -125,6 +172,7 @@ export default function Home() {
           Selected engineering work <ArrowDown size={16} />
         </a>
       </section>
+      </div>
       <section
         id="selected-work"
         className="work-section"
@@ -163,16 +211,19 @@ export default function Home() {
                   </Link>
                 </div>
               </div>
-              <FlowPlate
-                index={i + 1}
-                title={study.flowTitle}
-                steps={study.flow}
-              />
+              <Reveal>
+                <FlowPlate
+                  index={i + 1}
+                  title={study.flowTitle}
+                  steps={study.flow}
+                />
+              </Reveal>
               <p className="stack-line">{study.stack.join(" / ")}</p>
             </div>
           </article>
         ))}
       </section>
+      <Showcase items={signatures} />
       <section className="wrap section-space" aria-labelledby="more-work">
         <div className="section-title">
           <div>
