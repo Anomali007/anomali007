@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { categoryLabels, projects } from "@/content/projects";
 import { caseStudies } from "@/content/case-studies";
 import { FlowPlate } from "@/components/flow-plate";
+import { YachtCase } from "@/components/yacht-case";
 import { IsoScene } from "@/components/motion/iso-scene";
 import { projectDiagram } from "@/content/diagrams";
 import { pageMetadata, siteConfig } from "@/lib/constants";
@@ -28,6 +29,7 @@ export default async function ProjectPage({
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
+  if (slug === "yachttransport-ai") return <YachtCase project={project} />;
   const studyIndex = caseStudies.findIndex((p) => p.slug === slug);
   const study = studyIndex >= 0 ? caseStudies[studyIndex] : undefined;
   return (
@@ -41,9 +43,6 @@ export default async function ProjectPage({
           <span className="status-label inline">{project.stage}</span>
         </p>
         <h1>{project.title}</h1>
-        {study?.formerly && (
-          <p className="formerly">Formerly {study.formerly}</p>
-        )}
         <p className="lede">{study?.headline || project.description}</p>
         <p className="stack-line">{project.techStack.join(" / ")}</p>
         <div className="actions">

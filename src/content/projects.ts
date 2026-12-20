@@ -35,17 +35,6 @@ const study = (slug: string): Project => {
     techStack: s.stack,
     stage: s.stage,
     category: s.slug === "token-holder" ? "tools" : "saas",
-    url:
-      s.slug === "knowmessenger"
-        ? "https://knowmessenger.com"
-        : s.slug === "token-holder"
-          ? "https://tokenholder.io"
-          : "https://masslabconnect.com",
-    ...(s.slug === "mass-lead-connect"
-      ? { metrics: "1,100+ commits" }
-      : s.slug === "token-holder"
-        ? { metrics: "159+ commits across the ecosystem" }
-        : {}),
   };
 };
 
@@ -144,7 +133,7 @@ export const projects: Project[] = [
     category: "saas",
     stage: "Deployed",
     description:
-      "Fantasy sports software with web and kiosk experiences, admin tooling, and AWS deployment workflows.",
+      "Real-money fantasy sports software with web and kiosk experiences, admin tooling, and AWS deployment workflows.",
     longDescription:
       "As Co-Founder & CTO since January 2024, I own architecture and delivery across the platform's web, mobile, and kiosk code. The implementation uses Next.js and React Native, shared TypeScript packages, and SST on AWS.\n\nThe engineering work includes operational dashboards and deployment, PR preview, end-to-end, and smoke-check workflows.",
     techStack: [

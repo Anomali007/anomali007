@@ -27,13 +27,13 @@ export default function Uses() {
     <div className="wrap reading-page">
       <header className="page-heading">
         <p className="eyebrow">Stack + workflow</p>
-        <h1>Tools in service of the work.</h1>
+        <h1>My engineering stack.</h1>
         <p className="lede">
           TypeScript is my primary language. I work across product interfaces,
           APIs, infrastructure, and AI integrations.
         </p>
       </header>
-      <div className="prose">
+      <div className="prose tools-list">
         {groups.map(([title, text]) => (
           <section key={title}>
             <h2>{title}</h2>

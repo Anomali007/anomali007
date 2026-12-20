@@ -211,8 +211,8 @@ export function iso(p: any, env: Env) {
     // soft glow under the board
     const mid = proj(bx, by, -0.9);
     const rg = c.createRadialGradient(mid.x, mid.y, 10, mid.x, mid.y, S * half * 1.5);
-    rg.addColorStop(0, "rgba(245,158,11,0.16)");
-    rg.addColorStop(1, "rgba(245,158,11,0)");
+    rg.addColorStop(0, "rgba(230,187,114,0.16)");
+    rg.addColorStop(1, "rgba(230,187,114,0)");
     c.fillStyle = rg;
     c.fillRect(0, 0, p.width, p.height);
     const sides = [0, 1, 2, 3].map((i) => ({ i, d: (top[i].d + top[(i + 1) % 4].d) / 2 })).sort((a, b) => a.d - b.d).slice(2);
@@ -226,7 +226,7 @@ export function iso(p: any, env: Env) {
       c.closePath();
       c.fillStyle = s.i % 2 ? "rgba(42,32,14,0.98)" : "rgba(30,23,10,0.98)";
       c.fill();
-      c.strokeStyle = "rgba(245,158,11,0.35)";
+      c.strokeStyle = "rgba(230,187,114,0.35)";
       c.lineWidth = 1;
       c.stroke();
     }
@@ -238,16 +238,16 @@ export function iso(p: any, env: Env) {
     g2.addColorStop(1, "#12100c");
     c.fillStyle = g2;
     c.fill();
-    c.strokeStyle = "rgba(253,211,77,0.75)";
+    c.strokeStyle = "rgba(231,222,206,0.75)";
     c.lineWidth = 1.6;
-    c.shadowColor = "rgba(245,158,11,0.7)";
+    c.shadowColor = "rgba(230,187,114,0.7)";
     c.shadowBlur = 14;
     c.stroke();
     c.shadowBlur = 0;
     // tile grid
     for (let k = -half + 1; k < half; k++) {
       const major = Math.round(k) % 3 === 0;
-      c.strokeStyle = major ? "rgba(245,158,11,0.16)" : "rgba(245,158,11,0.06)";
+      c.strokeStyle = major ? "rgba(230,187,114,0.16)" : "rgba(230,187,114,0.06)";
       c.lineWidth = 1;
       const a = proj(bx + k, by - half, 0), b = proj(bx + k, by + half, 0), d = proj(bx - half, by + k, 0), e = proj(bx + half, by + k, 0);
       c.beginPath();
@@ -266,9 +266,9 @@ export function iso(p: any, env: Env) {
       c.beginPath();
       corners.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)));
       c.closePath();
-      c.fillStyle = "rgba(245,158,11,0.07)";
+      c.fillStyle = "rgba(230,187,114,0.07)";
       c.fill();
-      c.strokeStyle = "rgba(245,158,11,0.45)";
+      c.strokeStyle = "rgba(230,187,114,0.45)";
       c.lineWidth = 1.2;
       c.stroke();
       if (labelsOn && !env.mobile) {
@@ -282,7 +282,7 @@ export function iso(p: any, env: Env) {
         const aw = U[0] * 100, ah = V[1] * 100;
         c.save();
         c.transform((u.x - o.x) / aw, (u.y - o.y) / aw, (v.x - o.x) / ah, (v.y - o.y) / ah, o.x, o.y);
-        c.fillStyle = "rgba(253,211,77,0.55)";
+        c.fillStyle = "rgba(231,222,206,0.55)";
         c.font = `${sz * 100}px ui-monospace, Menlo, monospace`;
         c.fillText(pd.label, 0, ah * 0.85);
         c.restore();
@@ -347,7 +347,7 @@ export function iso(p: any, env: Env) {
     }
 
     c.clearRect(0, 0, p.width, p.height);
-    c.fillStyle = "#0a0a0b";
+    c.fillStyle = "#090806";
     c.fillRect(0, 0, p.width, p.height);
     drawBoard(c);
 
@@ -412,7 +412,7 @@ export function iso(p: any, env: Env) {
         const b0 = flowPoint(t2, 0.5);
         const A = proj(a0.x, a0.y, a0.z);
         const B = proj(b0.x, b0.y, b0.z);
-        c.strokeStyle = "rgba(253,211,77,0.7)";
+        c.strokeStyle = "rgba(231,222,206,0.7)";
         c.lineWidth = 1.8;
         c.setLineDash(dashed ? [6, 6] : []);
         c.beginPath();
@@ -441,13 +441,13 @@ export function iso(p: any, env: Env) {
       const cyp = A.y + off.dy;
       const emphasised = lit && story;
       // leader
-      c.strokeStyle = emphasised ? "rgba(253,211,77,0.9)" : "rgba(245,158,11,0.45)";
+      c.strokeStyle = emphasised ? "rgba(231,222,206,0.9)" : "rgba(230,187,114,0.45)";
       c.lineWidth = 1;
       c.beginPath();
       c.moveTo(A.x, A.y);
       c.lineTo(cxp, cyp + off.h / 2);
       c.stroke();
-      c.fillStyle = emphasised ? "#fdd34d" : "rgba(245,158,11,0.6)";
+      c.fillStyle = emphasised ? "#e6bb72" : "rgba(230,187,114,0.6)";
       c.beginPath();
       c.arc(A.x, A.y, 2.4, 0, Math.PI * 2);
       c.fill();
@@ -455,22 +455,22 @@ export function iso(p: any, env: Env) {
       c.beginPath();
       c.roundRect(cxp - off.w / 2, cyp - off.h / 2, off.w, off.h, off.h / 2);
       c.fillStyle = emphasised ? "rgba(34,26,8,0.96)" : "rgba(14,13,11,0.9)";
-      c.shadowColor = emphasised ? "rgba(245,158,11,0.7)" : "rgba(0,0,0,0)";
+      c.shadowColor = emphasised ? "rgba(230,187,114,0.7)" : "rgba(0,0,0,0)";
       c.shadowBlur = emphasised ? 14 : 0;
       c.fill();
       c.shadowBlur = 0;
-      c.strokeStyle = emphasised ? "rgba(253,211,77,0.95)" : "rgba(245,158,11,0.4)";
+      c.strokeStyle = emphasised ? "rgba(231,222,206,0.95)" : "rgba(230,187,114,0.4)";
       c.lineWidth = emphasised ? 1.6 : 1;
       c.stroke();
-      c.fillStyle = emphasised ? "#fff4d6" : "rgba(243,230,196,0.78)";
+      c.fillStyle = emphasised ? "#e7dece" : "rgba(231,222,206,0.78)";
       c.textAlign = "center";
       c.fillText(s.label, cxp, cyp + 0.5);
       if (emphasised && story) {
         const rad = off.h * 0.62;
         c.beginPath();
         c.arc(cxp - off.w / 2 - 4, cyp, rad, 0, Math.PI * 2);
-        c.fillStyle = "#f59e0b";
-        c.shadowColor = "rgba(253,211,77,0.9)";
+        c.fillStyle = "#e6bb72";
+        c.shadowColor = "rgba(231,222,206,0.9)";
         c.shadowBlur = 12;
         c.fill();
         c.shadowBlur = 0;
@@ -496,8 +496,8 @@ export function iso(p: any, env: Env) {
           c.globalAlpha = a;
           c.beginPath();
           c.roundRect(x, y, w, h, h / 2);
-          c.fillStyle = "rgba(245,158,11,0.97)";
-          c.shadowColor = "rgba(253,211,77,0.8)";
+          c.fillStyle = "rgba(230,187,114,0.97)";
+          c.shadowColor = "rgba(231,222,206,0.8)";
           c.shadowBlur = 14;
           c.fill();
           c.shadowBlur = 0;
@@ -537,12 +537,12 @@ export function iso(p: any, env: Env) {
         const y = clamp(A.y + 26, 8, p.height - 34);
         c.beginPath();
         c.roundRect(x, y, w, 28, 6);
-        c.fillStyle = "rgba(10,10,11,0.96)";
+        c.fillStyle = "rgba(9,8,6,0.96)";
         c.fill();
-        c.strokeStyle = "rgba(245,158,11,0.9)";
+        c.strokeStyle = "rgba(230,187,114,0.9)";
         c.lineWidth = 1.2;
         c.stroke();
-        c.fillStyle = "#fdd34d";
+        c.fillStyle = "#e6bb72";
         c.textAlign = "left";
         c.fillText(s.tip, x + 12, y + 14.5);
       }

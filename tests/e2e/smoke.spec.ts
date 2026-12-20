@@ -30,6 +30,10 @@ test("claim, contact, and private-code guards reject their negative controls",()
   expect(oldProductName.test("FORMERLY MASS LEAD CONNECT")).toBe(false);
 });
 
+const city = /\b(?:San\s+Antonio|San\s+Francisco|Los\s+Angeles|SF)\b/i;
+const yacht = '/projects/yachttransport-ai';
+const labels = ['Voice demo', 'Quoting', 'Quote sharing', 'Booking', 'Handoff'];
+
 test("all public pages render with canonical metadata and no private contact, private code, or retired claims",async({page})=>{
   for(const path of routes){
     const response=await page.goto(path);
@@ -38,6 +42,12 @@ test("all public pages render with canonical metadata and no private contact, pr
     await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://anomali007.com${path==="/"?"":path}`);
     const html=await response!.text();
+    expect(html,path).not.toMatch(city);
+    await expect(page.locator('header .mf-mark')).toHaveCount(1);
+    await expect(page.locator('header .mf-mark path')).toBeVisible();
+    await expect(page.locator('footer .mf-mark path')).toBeVisible();
+    await expect(page.locator('.anomali-mark, .scroll-mark, [data-sketch="hero"]')).toHaveCount(0);
+    await expect(page.locator('header .mf-mark circle')).toHaveCount(0);
     expect(html,path).not.toMatch(privateContact);
     expect(html,path).not.toMatch(privateCode);
     const text=await page.locator('body').innerText();
@@ -54,9 +64,11 @@ test("brand fonts actually render: Space Grotesk for text, Geist Mono for labels
   await page.goto('/');
   const family=(selector:string)=>page.locator(selector).first().evaluate(e=>getComputedStyle(e).fontFamily);
   expect(await family('h1')).toMatch(/Space Grotesk/);
-  expect(await family('.intro-detail p')).toMatch(/Space Grotesk/);
+  expect(await family('.intro-copy')).toMatch(/Space Grotesk/);
+  expect(await family('.client-proof')).toMatch(/Space Grotesk/);
+  expect(await family('.delivery p')).toMatch(/Space Grotesk/);
   expect(await family('.eyebrow')).toMatch(/Geist Mono/);
-  expect(await family('.stack-line')).toMatch(/Geist Mono/);
+  expect(await family('.delivery .eyebrow')).toMatch(/Geist Mono/);
   const loaded=await page.evaluate(async()=>{
     await document.fonts.ready;
     return [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replace(/["']/g,''));
@@ -67,15 +79,20 @@ test("brand fonts actually render: Space Grotesk for text, Geist Mono for labels
 
 test("first screen identifies Mali, roles, resume, and contact; client work leads",async({page})=>{
   await page.goto('/');
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Mali Franzese.');
   const intro=page.locator('.intro');
-  await expect(intro.getByRole('link',{name:"Let's talk on LinkedIn"})).toBeInViewport();
+  await expect(intro.getByRole('heading',{level:1})).toHaveText('Mali Franzese.');
+  await expect(intro.getByText('Full-stack / Applied AI')).toBeInViewport();
+  await expect(intro.getByText('I build software from first demo to handoff.')).toBeInViewport();
+  await expect(intro.getByRole('link',{name:'LinkedIn',exact:true})).toBeInViewport();
   await expect(intro.getByRole('link',{name:'Resume',exact:true})).toBeInViewport();
-  await expect(intro.getByText('Open to SF & remote roles')).toBeInViewport();
-  await expect(intro).toContainText("Allied Yacht Transport");
-  expect(await page.locator('#selected-work').evaluate(e=>e.getBoundingClientRect().top)).toBeLessThan(page.viewportSize()!.height);
-  await expect(page.locator('#selected-work a').first()).toHaveAttribute('href','/projects/yachttransport-ai');
-  await expect(page.locator('header .anomali-mark')).toHaveCount(1);
+  await expect(intro).toContainText('Allied Yacht Transport');
+  await expect(intro.getByRole('link',{name:'View handoff'})).toHaveAttribute('href',yacht);
+  const rows=page.locator('#selected-work a');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toHaveAttribute('href',yacht);
+  await expect(rows.first()).toContainText('Handed off');
+  await expect(rows.first()).toBeInViewport();
+  await expect(rows.last()).toHaveAttribute('href','/projects/ai-voice-receptionist');
 });
 
 test("about heading keeps its word space at every width",async({page})=>{
@@ -137,7 +154,7 @@ test("primary content remains visible without JavaScript",async({browser})=>{
   const context=await browser.newContext({javaScriptEnabled:false});
   const page=await context.newPage();
   await page.goto(process.env.BASE_URL||'http://localhost:3001');
-  await expect(page.getByRole('heading',{name:'KnowMessenger',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'yachttransport.ai',exact:true})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Mali Franzese.',exact:true})).toBeVisible();
   await context.close();
   const mobile=await browser.newContext({javaScriptEnabled:false,viewport:{width:400,height:860}});
@@ -162,51 +179,72 @@ test("retired essays forward to their relevant current pages",async({page})=>{
  await expect(page).toHaveURL(/\/projects\/token-holder$/);
 });
 
-test("motion: p5 sketches mount, pause offscreen, and the showcase scrolls without errors",async({page})=>{
+
+test("motion: the static home leads to a reversible glass lift without script errors",async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.goto('/');
-  await expect(page.locator('.hero-canvas canvas')).toHaveCount(1,{timeout:10000});
-  expect(await page.locator('[data-sketch]').count()).toBeGreaterThanOrEqual(6);
-  const box=await page.locator('.hero-canvas canvas').boundingBox();
-  expect(box!.width).toBeGreaterThan(200);
-  // The sticky showcase is tall, wipes panels via --p, and mounts sketches when reached.
-  await page.locator('.showcase').scrollIntoViewIfNeeded();
-  await page.evaluate(()=>{const s=document.querySelector('.showcase')!;window.scrollTo({top:s.getBoundingClientRect().top+scrollY+s.clientHeight*0.5,behavior:'instant'})});
-  await expect(page.locator('.showcase-panel canvas').first()).toBeVisible({timeout:10000});
-  await expect.poll(()=>page.locator('.showcase').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--p'))),{timeout:10000}).toBeGreaterThan(0.2);
-  const p=await page.locator('.showcase').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--p')));
-  expect(p).toBeLessThan(0.8);
-  await expect(page.locator('.showcase-list li[data-current="true"]')).toHaveCount(1);
+  await expect(page.locator('main canvas, .showcase, .hero-canvas')).toHaveCount(0);
+  await page.getByRole('link',{name:'View handoff'}).click();
+  await expect(page).toHaveURL(/yachttransport-ai$/);
+  await expect(page.locator('.model-pieces img')).toHaveCount(7);
+  const position = async (p:number) => page.evaluate((p)=>{
+    const track=document.querySelector('.lift')!;
+    const compact=getComputedStyle(track).getPropertyValue('--compact').trim()==='1';
+    const start=track.getBoundingClientRect().top+scrollY;
+    const lead=document.querySelector('.model-frame')!.getBoundingClientRect().top+scrollY-start;
+    const travel=compact ? Math.min(innerHeight*.25,lead) : track.clientHeight-innerHeight;
+    window.scrollTo({top:(compact?0:start)+travel*p,behavior:'instant'});
+  },p);
+  const offset=(selector:string)=>page.locator(selector).evaluate(e=>{
+    const transform=getComputedStyle(e).transform;
+    return transform==='none' ? 0 : new DOMMatrix(transform).m42/e.getBoundingClientRect().height;
+  });
+  const top='.model-plate[src$="voice.webp"]';
+  await position(0);
+  await expect.poll(()=>offset('.model-hood')).toBeCloseTo(556/1720,2);
+  await position(.30);
+  await expect.poll(()=>offset('.model-hood')).toBeLessThan(0);
+  expect(await offset(top)).toBe(0);
+  await position(.94);
+  await expect.poll(()=>offset(top)).toBeCloseTo(-870/1720,2);
+  expect(await offset('.model-base')).toBe(0);
+  const frame=(await page.locator('.model-frame').boundingBox())!;
+  const header=(await page.locator('.site-header').boundingBox())!;
+  expect(frame.y).toBeGreaterThanOrEqual(header.y+header.height);
+  expect(frame.y+frame.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  await expect(page.locator('.model-steps h2')).toHaveText(labels);
+  await position(0);
+  await expect.poll(()=>offset(top)).toBe(0);
   expect(errors).toEqual([]);
-  // Offscreen pause: scroll back to the top; the hero canvas must be the only one animating.
-  await expect(page.getByRole('heading',{name:'Mali Franzese.',exact:true})).toBeAttached();
 });
 
-test("motion: reduced motion renders static frames, no parallax or masks, same content",async({browser})=>{
-  const context=await browser.newContext({reducedMotion:'reduce'});
-  const page=await context.newPage();
+test("motion: reduced motion shows the full open still without loading moving assets",async({page})=>{
   const errors:string[]=[];
+  const layers:string[]=[];
   page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto(process.env.BASE_URL||'http://localhost:3001');
-  await expect(page.getByRole('link',{name:"Let's talk on LinkedIn"}).first()).toBeInViewport();
-  await expect(page.locator('.hero-canvas canvas')).toHaveCount(1,{timeout:10000});
-  const sticky=await page.locator('.showcase-sticky').evaluate(e=>getComputedStyle(e).position);
-  expect(sticky).toBe('static');
-  expect(await page.locator('.reveal').first().evaluate(e=>getComputedStyle(e).clipPath)).toBe('none');
-  expect(await page.locator('.showcase').getAttribute('data-motion')).toBe('off');
-  // Every signature is still present as a stacked, labelled figure.
-  await expect(page.locator('.showcase-panel')).toHaveCount(5);
-  await page.locator('.showcase-panel').nth(3).scrollIntoViewIfNeeded();
-  await expect(page.locator('.showcase-panel').nth(3).locator('canvas')).toHaveCount(1,{timeout:10000});
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+  page.on('request',r=>{if(r.url().includes('/images/glass/')&&!r.url().endsWith('/open.webp'))layers.push(r.url())});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await expect(page.locator('.intro').getByRole('link',{name:'LinkedIn'})).toBeInViewport();
+  await expect(page.locator('.showcase, .reveal, .hero-parallax')).toHaveCount(0);
+  layers.length=0;
+  await page.goto(yacht);
+  await expect(page.locator('.model-poster')).toBeVisible();
+  await expect(page.locator('.model-poster')).toHaveAttribute('src','/images/glass/open.webp');
+  await expect.poll(()=>page.locator('.model-poster').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1280);
+  await expect(page.locator('.model-steps h2')).toHaveText(labels);
+  await expect(page.locator('.lift-layout')).toHaveCSS('position','static');
+  await expect(page.locator('.model-controls, .model-pieces')).toHaveCount(0);
+  expect(layers).toEqual([]);
   expect(errors).toEqual([]);
-  await context.close();
 });
 
-const isoSlugs=['knowmessenger','token-holder','clawnoly','city-muncher','yachttransport-ai','ai-voice-receptionist','beat-the-odds','home-team-education','mass-lead-connect'];
+const isoSlugs=['knowmessenger','token-holder','clawnoly','city-muncher','ai-voice-receptionist','beat-the-odds','home-team-education','mass-lead-connect'];
 
-test("isometric stories: every project page mounts one, labels never collide, every beat is readable text",async({browser,page})=>{
+test("isometric stories: each remaining illustrated page mounts one, labels never collide, every beat is readable text",async({browser,page})=>{
   const vp=page.viewportSize()!;
   const context=await browser.newContext({viewport:vp,reducedMotion:'reduce'});
   const p=await context.newPage();
@@ -227,34 +265,33 @@ test("isometric stories: every project page mounts one, labels never collide, ev
   await context.close();
 });
 
-test("home page has the architecture viewer and the system map, labelled as illustrations",async({page})=>{
+test("home puts the blocked request beside its limit and links to the interactive story",async({page})=>{
   await page.goto('/');
-  await expect(page.getByRole('tablist',{name:'Choose a project'})).toBeVisible();
-  expect(await page.getByRole('tab').count()).toBe(9);
-  await expect(page.locator('.system-map .iso-legend .eyebrow')).toHaveText(/Illustration of how the projects relate/);
-  await page.getByRole('tab',{name:'Token Holder'}).click();
-  await expect(page.getByRole('tab',{name:'Token Holder'})).toHaveAttribute('aria-selected','true');
-  await expect(page.locator('.iso-viewer .story-now')).toContainText('An AI agent asks for some data');
-  await page.locator('.iso-viewer').getByRole('button',{name:/^Go to step 2/}).click();
-  await expect(page.locator('.iso-viewer .story-now')).toContainText('scoped grant');
-  await expect(page.locator('.iso-viewer .story-title')).toHaveText('It gets a scoped grant');
+  await expect(page.locator('main h2')).toHaveText(['Client delivery','A blocked request','More work','About and contact']);
+  await expect(page.locator('.iso-viewer, .system-map')).toHaveCount(0);
+  await expect(page.locator('.request')).toContainText('outside an agent’s grant returned nothing');
+  await expect(page.locator('.request')).toContainText('could rewrite the log');
+  await expect(page.locator('.request')).toContainText('predating the linked log');
+  await expect(page.locator('.more-work a')).toHaveCount(1);
+  await expect(page.locator('.more-work a')).toHaveAttribute('href','/projects');
+  await page.getByRole('link',{name:'Token Holder',exact:true}).click();
+  await expect(page.locator('.iso-story .story-now')).toContainText('An AI agent asks for some data');
+  await page.getByRole('button',{name:/^Go to step 2/}).click();
+  await expect(page.locator('.story-now')).toContainText('scoped grant');
+  await expect(page.locator('.story-title')).toHaveText('It gets a scoped grant');
 });
 
-test("hero mark never sits under copy",async({page})=>{
+test("hero art clears the copy and the first mobile client row fits at 390 by 844",async({page})=>{
+  const mobile=page.viewportSize()!.width<700;
+  await page.setViewportSize(mobile?{width:390,height:844}:{width:1440,height:900});
   await page.goto('/');
-  await expect.poll(()=>page.locator('.hero-canvas .sketch').getAttribute('data-mark-box'),{timeout:10000}).not.toBeNull();
-  await page.waitForTimeout(3200);
-  const hits=await page.evaluate(()=>{
-    const el=document.querySelector('.hero-canvas .sketch') as HTMLElement;
-    const m=JSON.parse(el.dataset.markBox!);
-    const out:string[]=[];
-    for(const s of ['.intro-top p','.intro h1','.intro-copy','.intro-detail > p','.intro-detail .actions']){
-      document.querySelectorAll(s).forEach(e=>{const rg=document.createRange();rg.selectNodeContents(e);let b=rg.getBoundingClientRect();if(!b.width||s.includes('actions'))b=e.getBoundingClientRect();
-        if(m.x0<b.right&&m.x1>b.left&&m.y0<b.bottom&&m.y1>b.top)out.push(s);});
-    }
-    return out;
-  });
-  expect(hits).toEqual([]);
+  await page.evaluate(()=>document.fonts.ready);
+  const picture=page.locator('.shelf .case[data-slot="0"] img');
+  expect(await picture.evaluate((el:HTMLImageElement)=>el.currentSrc)).toContain('case-yacht.webp');
+  const image=(await picture.boundingBox())!;
+  const copy=(await page.locator('.intro-detail').boundingBox())!;
+  expect(mobile?copy.y+copy.height:copy.x+copy.width).toBeLessThanOrEqual((mobile?image.y:image.x)+1);
+  await expect(page.locator('.delivery').first()).toBeInViewport({ratio:1});
 });
 
 test("isometric scene: hovering a block highlights it and shows its description",async({page})=>{
@@ -301,12 +338,125 @@ test("story autoplays on its own while visible, and never under reduced motion",
 });
 
 
-test("home viewer plays a story once, then moves to the next project on its own (until touched)",async({page})=>{
-  test.skip(page.viewportSize()!.width<700,'timing check runs on desktop');
-  test.setTimeout(75000);
+// 2026-12-20: Mali asked for motion in the hero, so the shelf no longer stays still.
+// It shuffles on a timer, and holds for the pause button and for reduced motion.
+test("the home shelf shuffles its three cases and the caption follows the one in front",async({page})=>{
+  test.setTimeout(60000); // two full hold periods are waited out on purpose
   await page.goto('/');
-  await page.locator('.iso-viewer').scrollIntoViewIfNeeded();
-  await page.mouse.move(2,2);
-  await expect(page.getByRole('tab',{name:'KnowMessenger'})).toHaveAttribute('aria-selected','true');
-  await expect(page.getByRole('tab',{name:'AI Voice Receptionist'})).toHaveAttribute('aria-selected','true',{timeout:50000});
+  const stage=page.locator('.shelf.stage');
+  await expect(stage.locator('.case')).toHaveCount(3);
+  await expect(stage).toHaveAttribute('data-front','yacht');
+  await expect(page.locator('[data-sketch], .iso-viewer, .showcase')).toHaveCount(0);
+  await expect(stage).toHaveAttribute('data-front','gate',{timeout:12000});
+  await expect(page.locator('.handoff-link')).toContainText('Token Holder');
+  await expect(page.locator('.handoff-link a')).toHaveAttribute('href','/projects/token-holder');
+  await page.getByRole('button',{name:'Pause the shelf'}).click();
+  const held=(await stage.getAttribute('data-front'))!;
+  await page.waitForTimeout(8300);
+  await expect(stage).toHaveAttribute('data-front',held);
+  await stage.locator('.case[data-slot="0"]').click();
+  await expect(stage).not.toHaveAttribute('data-front',held);
+});
+
+test("the home shelf holds still under reduced motion",async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const stage=page.locator('.shelf.stage');
+  await expect(stage).toHaveAttribute('data-front','yacht');
+  await page.waitForTimeout(8300);
+  await expect(stage).toHaveAttribute('data-front','yacht');
+  expect(await stage.evaluate(e=>e.getAnimations({subtree:true}).length)).toBe(0);
+  await expect(stage.locator('video')).toHaveCount(0);
+});
+
+test("the model in front turns: its clip plays, the ones behind wait, and pause stops it",async({page})=>{
+  await page.goto('/');
+  const stage=page.locator('.shelf.stage');
+  const clip=stage.locator('.case[data-slot="0"] video');
+  await expect(clip).toHaveAttribute('data-ready','true',{timeout:15000});
+  const t0=await clip.evaluate((v:HTMLVideoElement)=>v.currentTime);
+  await expect.poll(()=>clip.evaluate((v:HTMLVideoElement)=>v.currentTime),{timeout:5000}).toBeGreaterThan(t0);
+  expect(await stage.locator('.case:not([data-slot="0"]) video').evaluateAll((all:HTMLVideoElement[])=>all.every(v=>v.paused))).toBe(true);
+  await page.getByRole('button',{name:'Pause the shelf'}).click();
+  await expect.poll(()=>stage.locator('video').evaluateAll((all:HTMLVideoElement[])=>all.every(v=>v.paused))).toBe(true);
+});
+
+test("the hero handoff link opens the yacht model",async({page})=>{
+  await page.goto('/');
+  await page.getByRole('link',{name:'View handoff'}).click();
+  await expect(page.locator('.lift')).toHaveAttribute('data-ready','true');
+  await expect(page.locator('.model-plate')).toHaveCount(5);
+});
+
+test("the server renders all five captions and the open model without JavaScript",async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,javaScriptEnabled:false});
+  const page=await context.newPage();
+  await page.goto(yacht);
+  await expect(page.locator('.model-poster')).toBeVisible();
+  await expect(page.locator('.model-poster')).toHaveAttribute('src','/images/glass/open.webp');
+  await expect(page.locator('.model-steps h2')).toHaveText(labels);
+  const descriptions=page.locator('.model-steps p');
+  await expect(descriptions).toHaveText([
+    'A working voice AI demo set the direction.',
+    'The platform used pricing data in PostgreSQL to calculate a quote.',
+    'The team could share the quote in the same workflow.',
+    'I built booking management and separate dashboards for operations and administration.',
+    'I documented the workflows and delivered automated checks and automated database migrations.',
+  ]);
+  for(const paragraph of await descriptions.all()) await expect(paragraph).toBeVisible();
+  await expect(page.locator('.model-controls')).toHaveCount(0);
+  await context.close();
+});
+
+test("keyboard opens and closes the registered model and keeps focus",async({page})=>{
+  await page.goto(yacht);
+  const open=page.getByRole('button',{name:'Open model'});
+  const close=page.getByRole('button',{name:'Close model'});
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(open).toBeFocused();
+  const progress=()=>page.locator('.model-pieces').evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--lift')));
+  await expect.poll(progress).toBe(1);
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(open).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect.poll(progress).toBe(0);
+  await expect(close).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await expect(page.locator('.lift')).not.toHaveAttribute('data-choice','closed');
+});
+
+test("a missing layer leaves the complete open poster and text",async({page})=>{
+  await page.route('**/glass/booking.webp',route=>route.abort());
+  const failed=page.waitForEvent('requestfailed',r=>r.url().endsWith('/booking.webp'));
+  await page.goto(yacht);
+  await failed;
+  await expect(page.locator('.model-poster')).toBeVisible();
+  await expect(page.locator('.model-pieces, .model-controls')).toHaveCount(0);
+  await expect(page.locator('.model-steps h2')).toHaveText(labels);
+});
+
+test("location stays regional on the public text file and the 404",async({request})=>{
+  for(const path of ['/llms.txt','/projects/does-not-exist']){
+    const response=await request.get(path);
+    expect(response.status()).toBe(path==='/llms.txt'?200:404);
+    const body=await response.text();
+    expect(body).not.toMatch(city);
+    expect(body).toContain('Central Texas');
+  }
+  for(const path of ['/sitemap.xml','/robots.txt']){
+    const response=await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(await response.text(),path).not.toMatch(city);
+  }
+  for(const slug of ['hello-world','builders-workshop-2am','design-in-image-build-in-claude-code','token-holder-trust-fabric','three-thousand-commits','mfa-every-time']){
+    const response=await request.get('/blog/'+slug,{maxRedirects:0});
+    expect(response.status(),slug).toBe(308);
+    expect(response.headers().location,slug).not.toMatch(city);
+    expect(await response.text(),slug).not.toMatch(city);
+  }
 });

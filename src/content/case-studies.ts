@@ -3,7 +3,6 @@ export type FlowStep = { label: string; detail: string };
 export type CaseStudy = {
   slug: string;
   title: string;
-  formerly?: string;
   discipline: string;
   stage: string;
   headline: string;
@@ -66,7 +65,7 @@ export const caseStudies: CaseStudy[] = [
     stage: "Pre-release",
     headline: "An agent gets a scope. The data layer enforces it.",
     summary:
-      "A data-access and audit layer for AI agents. Each agent gets a scoped grant, and every read and write is logged and tamper-evident.",
+      "Access control for AI agents. A grant limits each agent’s access. The log detects edits to linked records, but someone with full system control could rewrite it.",
     stack: ["TypeScript", "Rust / Axum", "PostgreSQL", "Tauri"],
     role: "Architecture and AI-assisted implementation across the desktop wallet, service API, access control, and audit tooling.",
     risk: "An agent with broad access can read more than it should, and nobody can later show what it actually read.",
@@ -97,7 +96,6 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "mass-lead-connect",
     title: "MASS Lab Connect",
-    formerly: "MASS Lead Connect",
     discipline: "Applied AI + workflow engineering",
     stage: "Deployed",
     headline: "Staff interviews become a process map, and every finding keeps its source.",

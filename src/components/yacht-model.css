@@ -1,0 +1,174 @@
+@property --lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.lift-layout {
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 24px 5%;
+  align-items: end;
+  padding-block: 32px;
+}
+.lift-heading h1 {
+  font-size: clamp(38px, 4.1vw, 64px);
+  letter-spacing: -.045em;
+  font-weight: 650;
+  margin-block: .24em;
+}
+.lift-heading > p:last-child {
+  font-size: clamp(17px, 1.6vw, 24px);
+  line-height: 1.3;
+  max-width: 46ch;
+}
+.lift-heading .eyebrow, .model-steps li::before {
+  color: var(--brass);
+}
+.model-steps {
+  counter-reset: plate;
+  align-self: start;
+  list-style: none;
+}
+.model-steps li {
+  counter-increment: plate;
+  display: grid;
+  grid-template-columns: 10% 1fr;
+  column-gap: 1.5%;
+  padding-block: clamp(10px, 1.6vh, 20px);
+}
+.model-steps li + li {
+  border-top: 1px solid var(--border-light);
+}
+.model-steps li::before {
+  content: counter(plate, decimal-leading-zero);
+  font: 500 clamp(16px, 1.4vw, 22px)/1.35 var(--font-code), monospace;
+  grid-row: span 2;
+}
+.model-steps h2 {
+  font-size: clamp(20px, 1.8vw, 28px);
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+.model-steps p {
+  margin-top: 4px;
+  line-height: 1.36;
+  font-size: clamp(16px, 1.3vw, 20px);
+}
+.model {
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, max(360px, calc((100svh - 170px) * .744)));
+}
+.model-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1280 / 1720;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent),
+    linear-gradient(black 94%, transparent);
+  mask-composite: intersect;
+}
+.model-frame img, .model-pieces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.model-pieces, .model-controls {
+  display: none;
+}
+.yacht-links {
+  border-top: 1px solid var(--border);
+  padding-block: 28px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.yacht-links .stack-line { margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lift[data-ready="true"] .model-poster { display: none; }
+  .model-pieces {
+    display: block;
+    --lift: var(--p, 0);
+  }
+  .lift[data-choice] .model-pieces { transition: --lift 1.35s ease-in-out; }
+  .lift[data-choice="open"] .model-pieces { --lift: 1; }
+  .lift[data-choice="closed"] .model-pieces { --lift: 0; }
+  /* The lower edge clears the mast at .28. The second movement takes
+     the glass out of frame while the boat rises beneath it. */
+  .model-hood {
+    --clear: clamp(0, calc(var(--lift) / .28), 1);
+    --exit: clamp(0, calc((var(--lift) - .32) / .32), 1);
+    transform: translateY(calc((556 - 671 * var(--clear) - 880 * var(--exit)) * 100% / 1720));
+  }
+  .model-plate {
+    --spread: clamp(0, calc((var(--lift) - var(--start)) / .35), 1);
+    transform: translateY(calc(var(--distance) * var(--spread)));
+  }
+  .model-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .model-controls button {
+    border: 1px solid var(--border-light);
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: 3px;
+  }
+  .model-controls button:hover,
+  .lift[data-choice="open"] button:first-child,
+  .lift[data-choice="closed"] button:last-child {
+    border-color: var(--brass);
+    color: var(--brass);
+  }
+}
+@media (min-width: 961px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .lift[data-ready="true"] { min-height: 215svh; }
+  .lift[data-ready="true"] .lift-layout {
+    position: sticky;
+    top: 75px;
+    min-height: calc(100svh - 75px);
+    align-content: center;
+    grid-template-rows: auto auto;
+    padding-block: 16px;
+  }
+}
+@media (max-height: 850px) and (min-width: 961px) {
+  .lift-layout { row-gap: 12px; }
+  .lift-heading h1 { font-size: 42px; }
+  .lift-heading > p:last-child { font-size: 18px; }
+  .model-steps li { padding-block: 10px; }
+  .model-steps h2 { font-size: 21px; }
+  .model-steps p { font-size: 16px; }
+}
+@media (max-width: 960px) {
+  .lift-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    max-width: 600px;
+    margin-inline: auto;
+    padding-block: 24px;
+  }
+  .lift-heading h1 { font-size: min(8.8vw, 52px); }
+  .model {
+    grid-area: auto;
+    width: min(100%, 40svh, 400px);
+  }
+  .model-controls { gap: 8px; }
+  .model-controls button { padding-inline: 10px; white-space: nowrap; }
+  .model-steps li { grid-template-columns: 32px 1fr; }
+}
+@media (max-width: 960px), (max-height: 699px) {
+  .lift { --compact: 1; }
+  .model { min-width: min(100%, 270px); }
+}

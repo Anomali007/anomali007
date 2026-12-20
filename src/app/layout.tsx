@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Geist_Mono } from "next/font/google";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
-import { PageMotion } from "@/components/motion/page-motion";
-import { ScrollMark } from "@/components/motion/scroll-mark";
 import { siteConfig, personId } from "@/lib/constants";
 import "./globals.css";
 const spaceGrotesk = Space_Grotesk({
@@ -59,7 +57,7 @@ export default function RootLayout({
     name: siteConfig.name,
     alternateName: siteConfig.handle,
     url: siteConfig.url,
-    image: `${siteConfig.url}/images/profile.jpg`,
+    homeLocation: { "@type": "Place", name: "Central Texas" },
     jobTitle: "Full-Stack Engineer",
     description:
       "Full-stack engineer building applications and tools for AI agents. B.S. Cybersecurity & Information Assurance at WGU in progress, expected Dec 2026.",
@@ -102,8 +100,6 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
-        <ScrollMark />
-        <PageMotion />
       </body>
     </html>
   );

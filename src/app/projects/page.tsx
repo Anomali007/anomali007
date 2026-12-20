@@ -65,10 +65,9 @@ export default async function Projects({
     <div className="wrap reading-page">
       <header className="page-heading">
         <p className="eyebrow">Selected work + project archive</p>
-        <h1>Engineering, made inspectable.</h1>
+        <h1>Engineering work.</h1>
         <p className="lede">
-          Client work and shipped products first. The product, the decision,
-          and the evidence behind it.
+          Client deliveries, products and tools. Each case study covers what I built, how I checked it and where the checks stop.
         </p>
       </header>
       <nav className="project-filters" aria-label="Filter projects">

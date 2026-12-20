@@ -6,13 +6,13 @@
  * soft contact shadow. Colors stay in the black and brass identity.
  */
 export type RGB = [number, number, number];
-export const BRASS: RGB = [245, 158, 11];
-export const HI: RGB = [253, 211, 77];
-export const CREAM: RGB = [243, 230, 196];
+export const BRASS: RGB = [230,187,114];
+export const HI: RGB = [231,222,206];
+export const CREAM: RGB = [231,222,206];
 export const CHAR: RGB = [46, 41, 33];
 export const DARK: RGB = [24, 21, 17];
 export const STEEL: RGB = [104, 94, 78];
-export const INK: RGB = [10, 10, 11];
+export const INK: RGB = [9,8,6];
 
 export type Pt = { x: number; y: number; d: number };
 export type G = {
@@ -88,7 +88,7 @@ export function box(g: G, x: number, y: number, z: number, w: number, d: number,
   const normals: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   const sides = [0, 1, 2, 3].map((i) => ({ i, d: (bot[i].d + bot[(i + 1) % 4].d) / 2 })).sort((a, b) => a.d - b.d);
   if (g.lit > 0.05) {
-    c.shadowColor = `rgba(245,158,11,${0.9 * g.lit * g.a})`;
+    c.shadowColor = `rgba(230,187,114,${0.9 * g.lit * g.a})`;
     c.shadowBlur = 22 * g.lit;
   }
   for (const s of sides) {
@@ -121,7 +121,7 @@ export function cyl(g: G, x: number, y: number, z: number, r: number, h: number,
   const bot = ring(z);
   const top = ring(z + h);
   if (g.lit > 0.05) {
-    c.shadowColor = `rgba(245,158,11,${0.9 * g.lit * g.a})`;
+    c.shadowColor = `rgba(230,187,114,${0.9 * g.lit * g.a})`;
     c.shadowBlur = 20 * g.lit;
   }
   for (let i = 0; i < N; i++) {
@@ -143,7 +143,7 @@ export function sphere(g: G, x: number, y: number, z: number, r: number, tone: R
   const q = g.proj(x, y, z + r);
   const R = r * g.S * 0.95;
   if (g.lit > 0.05) {
-    c.shadowColor = `rgba(245,158,11,${0.9 * g.lit * g.a})`;
+    c.shadowColor = `rgba(230,187,114,${0.9 * g.lit * g.a})`;
     c.shadowBlur = 22 * g.lit;
   }
   const gr = c.createRadialGradient(q.x - R * 0.35, q.y - R * 0.4, R * 0.1, q.x, q.y, R);
@@ -195,9 +195,9 @@ export type ScreenKind = "bars" | "terminal" | "browser" | "calendar" | "map" | 
 export function screenArt(c: CanvasRenderingContext2D, kind: ScreenKind, aw: number, ah: number, st: Record<string, number>, t: number, lit: number) {
   c.fillStyle = "#0d0c0a";
   c.fillRect(0, 0, aw, ah);
-  const br = `rgba(245,158,11,${0.75 + 0.25 * lit})`;
-  const hi = `rgba(253,211,77,${0.9})`;
-  const dim = "rgba(245,158,11,0.28)";
+  const br = `rgba(230,187,114,${0.75 + 0.25 * lit})`;
+  const hi = `rgba(231,222,206,${0.9})`;
+  const dim = "rgba(230,187,114,0.28)";
   const pad = aw * 0.07;
   if (kind === "bars") {
     c.fillStyle = dim;
@@ -359,7 +359,7 @@ const drawers: Record<PropKind, Drawer> = {
     box(g, s.x, s.y, 0, bw, bd, 0.12, CHAR);
     // keyboard deck dots
     plane(g, at(s, -0.85, 0.5, 0.125), dirv(s, 1.7, 0, 0), dirv(s, 0, -0.9, 0), (c, aw, ah) => {
-      c.fillStyle = "rgba(245,158,11,0.35)";
+      c.fillStyle = "rgba(230,187,114,0.35)";
       for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) c.fillRect(k * aw * 0.11 + 2, r * ah * 0.3 + 2, aw * 0.09, ah * 0.2);
     });
     // lid: back case then screen
@@ -443,8 +443,8 @@ const drawers: Record<PropKind, Drawer> = {
       // inner glow when open
       const glow = g.proj(...at(s, 0, 1.0, 1.2));
       const grd = g.ctx.createRadialGradient(glow.x, glow.y, 2, glow.x, glow.y, g.S * 1.1);
-      grd.addColorStop(0, `rgba(253,211,77,${0.45 * g.a * door})`);
-      grd.addColorStop(1, "rgba(253,211,77,0)");
+      grd.addColorStop(0, `rgba(231,222,206,${0.45 * g.a * door})`);
+      grd.addColorStop(1, "rgba(231,222,206,0)");
       g.ctx.fillStyle = grd;
       g.ctx.fillRect(glow.x - g.S * 1.2, glow.y - g.S * 1.2, g.S * 2.4, g.S * 2.4);
     }
@@ -531,11 +531,11 @@ const drawers: Record<PropKind, Drawer> = {
         c.fillStyle = "#14120e";
         c.fillRect(0, i * ah * 0.2 + 3, aw, ah * 0.16);
         const on = (Math.floor(g.t / 18) + i) % 3 !== 0 || g.reduced;
-        c.fillStyle = on ? `rgba(253,211,77,${0.5 + 0.5 * g.lit})` : "rgba(245,158,11,0.25)";
+        c.fillStyle = on ? `rgba(231,222,206,${0.5 + 0.5 * g.lit})` : "rgba(230,187,114,0.25)";
         c.beginPath();
         c.arc(aw * 0.86, i * ah * 0.2 + ah * 0.11, ah * 0.045, 0, Math.PI * 2);
         c.fill();
-        c.fillStyle = "rgba(245,158,11,0.35)";
+        c.fillStyle = "rgba(230,187,114,0.35)";
         c.fillRect(aw * 0.08, i * ah * 0.2 + ah * 0.09, aw * 0.4, ah * 0.04);
       }
     });
@@ -549,7 +549,7 @@ const drawers: Record<PropKind, Drawer> = {
     plane(g, at(s, -0.28, 0.31, 1.18 + 0.04 * Math.sin(g.t / 14)), dirv(s, 0.56, 0, 0), dirv(s, 0, 0, -0.3), (c, aw, ah) => {
       c.fillStyle = "#12100c";
       c.fillRect(0, 0, aw, ah);
-      c.fillStyle = "rgba(253,211,77,1)";
+      c.fillStyle = "rgba(231,222,206,1)";
       c.fillRect(aw * 0.18, ah * 0.3, aw * 0.2, ah * 0.4);
       c.fillRect(aw * 0.62, ah * 0.3, aw * 0.2, ah * 0.4);
     });
@@ -575,7 +575,7 @@ const drawers: Record<PropKind, Drawer> = {
         const rows = Math.max(2, Math.round(h / 0.5));
         for (let r = 0; r < rows; r++)
           for (let q = 0; q < 3; q++) {
-            c.fillStyle = (r * 3 + q + (face ? 2 : 0)) % 4 === 0 ? "rgba(253,211,77,0.95)" : "rgba(245,158,11,0.22)";
+            c.fillStyle = (r * 3 + q + (face ? 2 : 0)) % 4 === 0 ? "rgba(231,222,206,0.95)" : "rgba(230,187,114,0.22)";
             c.fillRect(q * aw * 0.34 + aw * 0.04, r * (ah / rows) + 2, aw * 0.24, ah / rows - 5);
           }
       });
@@ -587,7 +587,7 @@ const drawers: Record<PropKind, Drawer> = {
     const pts = Array.from({ length: 28 }, (_, k) => g.proj(s.x + Math.cos((k / 28) * Math.PI * 2) * rad, s.y + Math.sin((k / 28) * Math.PI * 2) * rad, 0.04));
     const c = g.ctx;
     c.save();
-    c.shadowColor = "rgba(245,158,11,0.9)";
+    c.shadowColor = "rgba(230,187,114,0.9)";
     c.shadowBlur = 24 * (0.5 + g.lit);
     poly(g, pts, "rgba(4,3,2,0.96)", css(HI, 1, 0.9 * g.a), 2);
     c.restore();
@@ -653,12 +653,12 @@ const drawers: Record<PropKind, Drawer> = {
     // keyhole door between pillars
     const O = at(s, -0.9, 0.0, 2.2);
     plane(g, O, dirv(s, 1.8, 0, 0), dirv(s, 0, 0, -2.0), (c, aw, ah) => {
-      c.fillStyle = open > 0.5 ? "rgba(253,211,77,0.18)" : "rgba(30,26,18,0.95)";
+      c.fillStyle = open > 0.5 ? "rgba(231,222,206,0.18)" : "rgba(30,26,18,0.95)";
       c.fillRect(0, 0, aw, ah);
-      c.strokeStyle = "rgba(253,211,77,0.8)";
+      c.strokeStyle = "rgba(231,222,206,0.8)";
       c.lineWidth = aw * 0.03;
       c.strokeRect(aw * 0.04, ah * 0.04, aw * 0.92, ah * 0.92);
-      c.fillStyle = "rgba(253,211,77,0.95)";
+      c.fillStyle = "rgba(231,222,206,0.95)";
       c.beginPath();
       c.arc(aw * 0.5, ah * 0.46, aw * 0.1, 0, Math.PI * 2);
       c.fill();
@@ -694,7 +694,7 @@ const drawers: Record<PropKind, Drawer> = {
       c.fillRect(0, 0, aw, ah);
       const n = Math.round((g.st.entries ?? 3));
       for (let i = 0; i < 6; i++) {
-        c.fillStyle = i < n ? (i === n - 1 && g.lit > 0.2 ? "rgba(253,211,77,1)" : "rgba(245,158,11,0.75)") : "rgba(245,158,11,0.15)";
+        c.fillStyle = i < n ? (i === n - 1 && g.lit > 0.2 ? "rgba(231,222,206,1)" : "rgba(230,187,114,0.75)") : "rgba(230,187,114,0.15)";
         c.fillRect(aw * 0.08, ah * (0.08 + i * 0.15), aw * (0.84 - (i % 3) * 0.2), ah * 0.08);
       }
     });
@@ -728,7 +728,7 @@ const drawers: Record<PropKind, Drawer> = {
     const [bw, bd] = sw(s, 2.4, 2.4);
     box(g, s.x, s.y, 0, bw, bd, 0.28, s.v === "prod" ? BRASS : CHAR);
     plane(g, [s.x - 1.0, s.y - 1.0, 0.29], [2.0, 0, 0], [0, 2.0, 0], (c, aw, ah) => {
-      c.fillStyle = s.v === "prod" ? "rgba(30,20,5,0.9)" : "rgba(253,211,77,0.9)";
+      c.fillStyle = s.v === "prod" ? "rgba(30,20,5,0.9)" : "rgba(231,222,206,0.9)";
       c.font = `${ah * 0.3}px ui-monospace, monospace`;
       c.textAlign = "center";
       c.fillText((s.label || "").toUpperCase(), aw / 2, ah * 0.6);
@@ -743,7 +743,7 @@ const drawers: Record<PropKind, Drawer> = {
     const q = g.proj(s.x, s.y, 1.2 + z);
     const R = g.S * 0.42;
     g.ctx.fillStyle = css(BRASS, 1, g.a);
-    g.ctx.shadowColor = "rgba(253,211,77,0.9)";
+    g.ctx.shadowColor = "rgba(231,222,206,0.9)";
     g.ctx.shadowBlur = 16 * (0.4 + g.lit);
     g.ctx.beginPath();
     g.ctx.arc(q.x, q.y, R, 0, Math.PI * 2);
@@ -775,7 +775,7 @@ export function token(g: G, kind: string, x: number, y: number, z: number, t: nu
   } else if (kind === "ask" || kind === "answer") {
     const w = g.S * 0.9, h = g.S * 0.62;
     c.save();
-    c.shadowColor = "rgba(253,211,77,0.8)";
+    c.shadowColor = "rgba(231,222,206,0.8)";
     c.shadowBlur = 12;
     c.fillStyle = kind === "ask" ? css(CREAM, 1, 0.97 * g.a) : css(BRASS, 1, 0.97 * g.a);
     c.beginPath();
@@ -806,7 +806,7 @@ export function token(g: G, kind: string, x: number, y: number, z: number, t: nu
     }
   } else {
     c.save();
-    c.shadowColor = "rgba(253,211,77,1)";
+    c.shadowColor = "rgba(231,222,206,1)";
     c.shadowBlur = 14;
     c.fillStyle = css(HI, 1, g.a);
     c.beginPath();

@@ -1,3 +1,4 @@
+import { MFMark } from "@/components/mf-mark";
 import Link from "next/link";
 import { siteConfig } from "@/lib/constants";
 export function Footer() {
@@ -5,7 +6,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="wrap footer-row">
         <p>
-          Mali Franzese <span>/ Software engineer</span>
+          <MFMark size={22} /> Mali Franzese <span>/ Central Texas</span>
         </p>
         <nav aria-label="Footer navigation">
           <a href={siteConfig.github}>GitHub</a>

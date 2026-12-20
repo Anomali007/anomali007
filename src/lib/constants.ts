@@ -7,7 +7,7 @@ export const siteConfig = {
   handle: "Anomali007",
   title: "Mali Franzese | Full-Stack & Applied AI Engineer",
   description:
-    "Mali Franzese builds full-stack applications and tools for AI agents with explicit permissions, tested boundaries, and deployment verification. Open to SF and remote roles.",
+    "Mali Franzese is a full-stack and applied AI engineer in Central Texas. Explore client software from the first demo to handoff.",
   url: "https://anomali007.com",
   github: "https://github.com/Anomali007",
   linkedin: "https://www.linkedin.com/in/malifranzese",

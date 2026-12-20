@@ -1,10 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { pageMetadata, siteConfig } from "@/lib/constants";
 export const metadata = pageMetadata(
   "About",
-  "Mali Franzese: full-stack engineer, founder, and builder of applied-AI systems. Open to SF and remote engineering roles.",
+  "Mali Franzese is a full-stack engineer and founder in Central Texas building client software and applied AI systems.",
   "/about",
 );
 export default function About() {
@@ -23,14 +22,7 @@ export default function About() {
         </p>
       </header>
       <div className="about-grid">
-        <Image
-          src="/images/profile.jpg"
-          alt="Mali Franzese"
-          width={320}
-          height={320}
-          className="about-portrait"
-          priority
-        />
+        <p className="eyebrow">Founder-Engineer<br />The MASS Lab<br />Central Texas</p>
         <div className="prose">
           <p>
             I work through The MASS Lab, building client software and internal
@@ -47,13 +39,12 @@ export default function About() {
           <p>
             I&apos;m now looking for a full-time engineering role with shared
             team ownership and sustained feedback. My focus is full-stack,
-            forward-deployed, and applied-AI engineering. I&apos;m based in San
-            Antonio and open to San Francisco relocation or remote work.
+            forward-deployed, and applied-AI engineering. I’m based in Central Texas and open to remote work.
           </p>
           <p>
             My path started in electrical engineering at Arizona State. I
             taught myself Swift and shipped two small client apps in 2016,
-            went through Hack Reactor in Los Angeles in 2018 and 2019, and
+            went through Hack Reactor in 2018 and 2019, and
             built small automated-farming systems with IoT devices on AWS.
             I still gravitate toward software that touches a physical or
             operational system.
@@ -87,8 +78,7 @@ export default function About() {
               <h2>Beat The Odds</h2>
               <p>Co-Founder &amp; CTO</p>
               <p>
-                Architecture, application implementation, and deployment
-                workflows.
+                Architecture, implementation and deployment for a real-money fantasy sports product.
               </p>
             </div>
           </li>
@@ -129,7 +119,7 @@ export default function About() {
         <h2>B.S. Cybersecurity &amp; Information Assurance</h2>
         <p>Western Governors University / In progress, expected Dec 2026</p>
         <p>
-          Hack Reactor / Advanced Software Engineering Immersive, Los Angeles
+          Hack Reactor / Advanced Software Engineering Immersive
           / Sep 2018 - Apr 2019
         </p>
         <p>Arizona State University / Electrical Engineering coursework</p>

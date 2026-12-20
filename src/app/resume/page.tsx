@@ -2,7 +2,7 @@ import { FileDown, ArrowUpRight } from "lucide-react";
 import { pageMetadata, siteConfig } from "@/lib/constants";
 export const metadata = pageMetadata(
   "Resume",
-  "Mali Franzese: full-stack and applied-AI engineering experience, selected projects, technical skills, and education.",
+  "Mali Franzese, full-stack and applied AI engineer based in Central Texas. Experience, selected projects, technical skills and education.",
   "/resume",
 );
 export default function Resume() {
@@ -13,7 +13,7 @@ export default function Resume() {
           <p className="eyebrow">Full-stack / Forward-deployed / Applied AI</p>
           <h1>Mali Franzese</h1>
           <p>
-            San Antonio, TX / Open to San Francisco relocation and remote work
+            Central Texas / Open to remote work
           </p>
           <div className="resume-contact">
             <a href={siteConfig.linkedin}>linkedin.com/in/malifranzese</a>
@@ -75,8 +75,7 @@ export default function Resume() {
           </div>
           <ul>
             <li>
-              Architecture and implementation for web, mobile, and kiosk
-              experiences using Next.js, React Native, TypeScript, and AWS/SST.
+              Built web, mobile and kiosk experiences for a real-money fantasy sports product using Next.js, React Native, TypeScript and AWS/SST.
             </li>
             <li>
               Built deployment, end-to-end, PR preview, and smoke-check
@@ -152,7 +151,7 @@ export default function Resume() {
           </p>
           <p>
             <strong>Hack Reactor:</strong> Advanced Software Engineering
-            Immersive, Los Angeles, Sep 2018 - Apr 2019.
+            Immersive, Sep 2018 - Apr 2019.
           </p>
           <p>
             <strong>Arizona State University:</strong> Electrical Engineering

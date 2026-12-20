@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { AnomaliMark } from "@/components/anomali-mark";
+import { MFMark } from "@/components/mf-mark";
 
 export default function NotFound() {
   return (
@@ -16,7 +16,7 @@ export default function NotFound() {
             </span>
           </div>
           <div className="signal-body">
-            <AnomaliMark className="signal-mark" />
+            <MFMark className="signal-mark" />
             <h1>Out of range.</h1>
             <p>
               This page does not exist, or it has moved. The work and the

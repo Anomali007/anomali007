@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
-import { AnomaliMark } from "@/components/anomali-mark";
+import { MFMark } from "@/components/mf-mark";
 const links = [
   { label: "Work", href: "/projects" },
   { label: "About", href: "/about" },
@@ -31,8 +31,8 @@ export function Nav() {
   return (
     <header className="site-header">
       <nav className="wrap nav-row" aria-label="Main navigation">
-        <Link className="wordmark" href="/" onClick={() => setOpen(false)}>
-          <AnomaliMark className="brand-mark" />
+        <Link className="wordmark" href="/" prefetch={false} onClick={() => setOpen(false)}>
+          <MFMark className="brand-mark" />
           <span>Mali Franzese</span>
         </Link>
         <div className="desktop-nav">
@@ -46,7 +46,7 @@ export function Nav() {
             </Link>
           ))}
           <a className="nav-contact" href={siteConfig.linkedin}>
-            Let&apos;s talk <ArrowUpRight size={16} />
+            LinkedIn <ArrowUpRight size={16} />
           </a>
         </div>
         <button
@@ -57,6 +57,7 @@ export function Nav() {
           aria-controls="mobile-navigation"
           onClick={() => setOpen(!open)}
         >
+          {open ? "Close" : "Menu"}
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
@@ -67,6 +68,7 @@ export function Nav() {
               {l.label}
             </a>
           ))}
+          <a href={siteConfig.linkedin}>LinkedIn</a>
         </nav>
       </noscript>
       {open && (
@@ -86,7 +88,7 @@ export function Nav() {
             </Link>
           ))}
           <a href={siteConfig.linkedin}>
-            Let&apos;s talk on LinkedIn <ArrowUpRight size={16} />
+            LinkedIn <ArrowUpRight size={16} />
           </a>
         </nav>
       )}
