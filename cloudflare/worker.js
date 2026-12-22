@@ -1,10 +1,13 @@
-// Serves the static build. Two jobs beyond that: send www to the bare domain,
-// and answer byte-range requests for the clips, which Safari needs to play them.
+// Serves the static build. Beyond that: send www and plain http to the one
+// secure address, and answer byte-range requests for the clips, which Safari needs to play them.
 const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.hostname.startsWith("www.")) {
-      url.hostname = url.hostname.slice(4);
+    // cf-visitor only exists at Cloudflare's edge, so local http keeps working.
+    const insecure = (request.headers.get("cf-visitor") || "").includes('"scheme":"http"');
+    if (insecure || url.hostname.startsWith("www.")) {
+      url.protocol = "https:";
+      url.hostname = url.hostname.replace(/^www\./, "");
       return Response.redirect(url.toString(), 301);
     }
     const response = await env.ASSETS.fetch(request);
