@@ -59,6 +59,12 @@ export default function RootLayout({
     url: siteConfig.url,
     homeLocation: { "@type": "Place", name: "Central Texas" },
     jobTitle: "Full-Stack Engineer",
+    worksFor: {
+      "@type": "Organization",
+      "@id": "https://themasslab.com/#organization",
+      name: "The MASS Lab",
+      url: "https://themasslab.com",
+    },
     description:
       "Full-stack engineer building applications and tools for AI agents. B.S. Cybersecurity & Information Assurance at WGU in progress, expected Dec 2026.",
     sameAs: [siteConfig.github, siteConfig.linkedin],
