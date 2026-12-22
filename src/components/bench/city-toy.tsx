@@ -24,7 +24,7 @@ function buildCity(): Block[] {
   return blocks;
 }
 
-const START = { x: 1, y: 7, r: 0.62 };
+const START = { x: 1, y: 6.5, r: 0.62 };
 const TOTAL = buildCity().length;
 
 export function CityToy() {
@@ -103,7 +103,7 @@ export function CityToy() {
       let busy = Boolean(vx || vy || w.goal);
       let swallowed = 0;
       for (const b of w.blocks) {
-        if (!b.falling && b.size * 0.62 < w.r && Math.hypot(b.x - w.x, (b.y - w.y) / 0.82) < w.r * 0.85) {
+        if (!b.falling && b.size * 0.62 < w.r && Math.hypot(b.x - w.x, (b.y - w.y) / 0.82) < w.r) {
           b.falling = true;
           w.r = Math.min(2.1, w.r + 0.02);
         }
