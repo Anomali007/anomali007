@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Project } from "@/content/projects";
 import { YachtModel } from "./yacht-model";
 
@@ -13,7 +13,8 @@ const steps = [
 
 export function YachtCase({ project }: { project: Project }) {
   return (
-    <article className="wrap">
+    <article className="night room">
+    <div className="wrap">
       <YachtModel
         heading={
           <header className="lift-heading">
@@ -35,9 +36,10 @@ export function YachtCase({ project }: { project: Project }) {
       />
       <div className="yacht-links">
         <Link className="text-link" href="/projects"><ArrowLeft size={16} /> All work</Link>
-        <p className="stack-line">{project.techStack.join(" / ")}</p>
-        <a className="text-link" href={project.url}>Public website <ArrowUpRight size={16} /></a>
+        <p className="stack-line">{project.techStack.join(", ")}</p>
+        <a className="text-link" href={project.url}>Public website</a>
       </div>
+    </div>
     </article>
   );
 }

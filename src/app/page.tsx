@@ -1,89 +1,118 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/lib/constants";
 import { CaseShelf } from "@/components/case-shelf";
+import { DeliveryLever } from "@/components/bench/delivery-lever";
+import { AgentGate } from "@/components/bench/agent-gate";
+import { CityToy } from "@/components/bench/city-toy";
 import "./home.css";
+import "./front.css";
 
-const handoff = "/projects/yachttransport-ai";
-const clients = [
-  {
-    href: handoff,
-    name: "yachttransport.ai",
-    stage: "Handed off",
-    detail: "Automated checks, database migrations and documented workflows.",
-  },
-  {
-    href: "/projects/ai-voice-receptionist",
-    name: "AI Voice Receptionist",
-    stage: "Deployed",
-    detail: "Inbound call handling, lead qualification and appointment routing.",
-  },
+const rest = [
+  ["Answer the phone, qualify the caller and route the appointment.", "AI Voice Receptionist", "Client work, deployed", "ai-voice-receptionist"],
+  ["Export or delete an account and see what happened in every data store.", "KnowMessenger", "Deployed", "knowmessenger"],
+  ["Turn staff interviews into a process map that keeps who said what.", "MASS Lab Connect", "Deployed", "mass-lead-connect"],
+  ["Run several coding agents and get asked only what needs a person.", "Clawnoly", "Internal tool, daily use", "clawnoly"],
 ];
 
 function Actions() {
   return (
     <div className="actions">
-      <Link className="button primary" href="/resume" prefetch={false}>
-        Resume <ArrowUpRight size={19} aria-hidden />
-      </Link>
-      <a className="text-link" href={siteConfig.linkedin}>
-        LinkedIn <ArrowUpRight size={19} aria-hidden />
-      </a>
+      <Link className="button primary" href="/resume" prefetch={false}>Resume</Link>
+      <a className="text-link" href={siteConfig.linkedin}>LinkedIn</a>
     </div>
   );
 }
 
 export default function Home() {
   return (
-    <div className="wrap home">
-      <section className="intro" aria-labelledby="name">
-        <div className="intro-detail">
-          <p className="eyebrow">Full-stack / Applied AI</p>
-          <h1 id="name">Mali Franzese<span>.</span></h1>
-          <p className="intro-copy">I build software from first demo to handoff.</p>
-          <p className="client-proof">
-            I led the architecture and development of quoting and booking software for Allied Yacht Transport.
-          </p>
-          <Actions />
+    <div className="front">
+      <div className="night hero">
+        <div className="wrap home">
+          <section className="intro" aria-labelledby="name">
+            <div className="intro-detail">
+              <h1 id="name">Mali Franzese</h1>
+              <p className="intro-copy">I build software from first demo to handoff.</p>
+              <p className="client-proof">
+                Full-stack and applied AI engineer. I led the architecture and development of quoting and booking software for Allied Yacht Transport.
+              </p>
+              <Actions />
+            </div>
+            <CaseShelf />
+          </section>
         </div>
-        <CaseShelf />
-      </section>
-      <section id="selected-work" aria-labelledby="clients">
-        <h2 className="eyebrow" id="clients">Client delivery</h2>
-        {clients.map(({ href, name, stage, detail }) => (
-          <Link className="delivery" key={href} href={href} prefetch={false}>
-            <span className="eyebrow">{stage}</span>
-            <h3>{name}</h3>
-            <p>{detail}</p>
-            <ArrowUpRight aria-hidden />
-          </Link>
-        ))}
-      </section>
-      <section className="request" aria-labelledby="blocked">
-        <h2 className="eyebrow" id="blocked">A blocked request</h2>
-        <div>
-          <span className="eyebrow">Pre-release</span>
-          <h3><Link href="/projects/token-holder">Token Holder <ArrowUpRight aria-hidden /></Link></h3>
-          <p>In tests, a request outside an agent’s grant returned nothing.</p>
-        </div>
-        <div>
-          <h3 className="eyebrow">Limit</h3>
+      </div>
+
+      <section className="wrap me" aria-labelledby="me">
+        <div className="me-copy">
+          <h2 id="me">I like software you can get your hands on.</h2>
           <p>
-            Token Holder detects edits to logged records. Someone who controls the whole
-            system could rewrite the log. Detecting that would require a separate record.
-            Older entries are flagged as predating the linked log.
+            I started in electrical engineering, taught myself Swift, and built small automated farming systems with IoT devices. I still gravitate toward software that touches something physical.
+          </p>
+          <p>
+            Now I run The MASS Lab from Central Texas, building client software and AI tools. Here are three of those projects as things you can work yourself.
           </p>
         </div>
+        <Image
+          src="/images/mali-franzese.webp"
+          alt="Mali Franzese smiling with arms crossed, in a white polo, beside a tall leafy plant."
+          width={1200}
+          height={1500}
+        />
       </section>
-      <section className="more-work">
-        <h2 className="eyebrow">More work</h2>
-        <p>Other case studies, City Muncher and the project archive.</p>
-        <Link href="/projects" className="text-link">All work <ArrowUpRight size={18} aria-hidden /></Link>
+
+      <section className="wrap bench" id="selected-work" aria-label="Three projects you can operate">
+        <article>
+          <div className="bench-copy">
+            <h2>Lift the glass on a client delivery</h2>
+            <p>Allied Yacht Transport went from a voice AI demo to quoting and booking software its team could run. I was lead architect and primary developer.</p>
+            <Link className="text-link" href="/projects/yachttransport-ai" prefetch={false}>See the yachttransport.ai handoff</Link>
+          </div>
+          <DeliveryLever />
+        </article>
+        <article>
+          <div className="bench-copy">
+            <h2>Decide what an AI agent can read</h2>
+            <p>Flip a switch, then ask as the agent. In Token Holder’s tests, a request outside an agent’s grant returned nothing. The log detects edits, but someone who controls the whole system could rewrite it.</p>
+            <Link className="text-link" href="/projects/token-holder" prefetch={false}>Read about Token Holder</Link>
+          </div>
+          <AgentGate />
+        </article>
+        <article>
+          <div className="bench-copy">
+            <h2>Swallow a city</h2>
+            <p>Drag the joystick or tap a street. The full game, City Muncher, does this to ten real cities built from open map data.</p>
+            <a className="text-link" href="https://citymuncher.com">Play City Muncher</a>
+          </div>
+          <CityToy />
+        </article>
       </section>
-      <section className="home-about">
-        <h2 className="eyebrow">About and contact</h2>
-        <p>I’m the Founder-Engineer at The MASS Lab, based in Central Texas.</p>
-        <Actions />
+
+      <section className="wrap rest" aria-labelledby="rest">
+        <h2 id="rest">What people do with the others</h2>
+        <ul>
+          {rest.map(([verb, name, stage, slug]) => (
+            <li key={slug}>
+              <Link href={`/projects/${slug}`} prefetch={false}>
+                <span className="rest-verb">{verb}</span>
+                <span className="rest-name">{name}</span>
+                <span className="rest-stage">{stage}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link className="text-link" href="/projects" prefetch={false}>See all the work</Link>
+      </section>
+
+      <section className="talk" aria-labelledby="talk">
+        <div className="wrap">
+          <h2 id="talk">Ask me how any of it works.</h2>
+          <p>Much of the code is private, so the case studies explain what was checked and where the checks stop. I can walk you through the rest.</p>
+          <div className="actions">
+            <a className="button" href={siteConfig.linkedin}>Connect on LinkedIn</a>
+            <Link className="text-link" href="/resume" prefetch={false}>Read my resume</Link>
+          </div>
+        </div>
       </section>
     </div>
   );

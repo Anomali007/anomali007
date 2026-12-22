@@ -38,13 +38,11 @@ export default async function ProjectPage({
         <ArrowLeft size={16} /> All work
       </Link>
       <header className="page-heading">
-        <p className="eyebrow">
-          {study?.discipline || categoryLabels[project.category]}
-          <span className="status-label inline">{project.stage}</span>
-        </p>
         <h1>{project.title}</h1>
         <p className="lede">{study?.headline || project.description}</p>
-        <p className="stack-line">{project.techStack.join(" / ")}</p>
+        <p className="stack-line">
+          {study?.discipline || categoryLabels[project.category]}. {project.stage}. {project.techStack.join(", ")}.
+        </p>
         <div className="actions">
           {project.url && (
             <a className="text-link" href={project.url}>
@@ -140,7 +138,7 @@ export default async function ProjectPage({
           Connect on LinkedIn <ArrowUpRight size={17} />
         </a>
         <Link className="text-link" href="/projects">
-          More engineering work <ArrowUpRight size={16} />
+          More engineering work
         </Link>
       </section>
     </article>

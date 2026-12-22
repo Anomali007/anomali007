@@ -26,8 +26,7 @@ export default function Uses() {
   return (
     <div className="wrap reading-page">
       <header className="page-heading">
-        <p className="eyebrow">Stack + workflow</p>
-        <h1>My engineering stack.</h1>
+        <h1>My engineering stack</h1>
         <p className="lede">
           TypeScript is my primary language. I work across product interfaces,
           APIs, infrastructure, and AI integrations.

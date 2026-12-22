@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { pageMetadata, siteConfig } from "@/lib/constants";
@@ -9,8 +10,14 @@ export const metadata = pageMetadata(
 export default function About() {
   return (
     <div className="wrap reading-page">
-      <header className="page-heading">
-        <p className="eyebrow">About</p>
+      <header className="page-heading about-heading">
+        <Image
+          src="/images/mali-franzese.webp"
+          alt="Mali Franzese smiling with arms crossed, in a white polo, beside a tall leafy plant."
+          width={1200}
+          height={1500}
+          priority
+        />
         <h1>
           An engineer who follows{" "}
           <br />
@@ -22,7 +29,7 @@ export default function About() {
         </p>
       </header>
       <div className="about-grid">
-        <p className="eyebrow">Founder-Engineer<br />The MASS Lab<br />Central Texas</p>
+        <p className="eyebrow">Founder-Engineer at The MASS Lab, Central Texas</p>
         <div className="prose">
           <p>
             I work through The MASS Lab, building client software and internal
@@ -59,12 +66,12 @@ export default function About() {
         </div>
       </div>
       <section className="section-space">
-        <p className="eyebrow">Experience</p>
+        <h2>Experience</h2>
         <ol className="experience-list">
           <li>
             <time>2019 - Present</time>
             <div>
-              <h2>The MASS Lab</h2>
+              <h3>The MASS Lab</h3>
               <p>Founder &amp; Full-Stack Engineer</p>
               <p>
                 Client delivery and internal products. Engineering work dates
@@ -75,7 +82,7 @@ export default function About() {
           <li>
             <time>Jan 2024 - Present</time>
             <div>
-              <h2>Beat The Odds</h2>
+              <h3>Beat The Odds</h3>
               <p>Co-Founder &amp; CTO</p>
               <p>
                 Architecture, implementation and deployment for a real-money fantasy sports product.
@@ -85,7 +92,7 @@ export default function About() {
           <li>
             <time>May - Jun 2026</time>
             <div>
-              <h2>Coding-Agent Evaluation</h2>
+              <h3>Coding-Agent Evaluation</h3>
               <p>Contract</p>
               <p>
                 Paid evaluations against defined rubrics, using implementation
@@ -96,7 +103,7 @@ export default function About() {
           <li>
             <time>Jan 2023 - Jun 2024</time>
             <div>
-              <h2>Goldcoast Mecca</h2>
+              <h3>Goldcoast Mecca</h3>
               <p>Software Contributor</p>
               <p>Web and dashboard software for a family-owned venture.</p>
             </div>
@@ -104,7 +111,7 @@ export default function About() {
           <li>
             <time>Jun 2021 - Apr 2022</time>
             <div>
-              <h2>Inter-Con Security Systems</h2>
+              <h3>Inter-Con Security Systems</h3>
               <p>Junior Software Engineer</p>
               <p>
                 FastAPI and Python serverless APIs on AWS Lambda and DynamoDB,
@@ -115,14 +122,10 @@ export default function About() {
         </ol>
       </section>
       <section className="education">
-        <p className="eyebrow">Education</p>
-        <h2>B.S. Cybersecurity &amp; Information Assurance</h2>
-        <p>Western Governors University / In progress</p>
-        <p>
-          Hack Reactor / Advanced Software Engineering Immersive
-          / Sep 2018 - Apr 2019
-        </p>
-        <p>Arizona State University / Electrical Engineering coursework</p>
+        <h2>Education</h2>
+        <p><strong>Western Governors University.</strong> B.S. Computer Science, in progress.</p>
+        <p><strong>Hack Reactor.</strong> Advanced Software Engineering Immersive, Sep 2018 - Apr 2019.</p>
+        <p><strong>Arizona State University.</strong> Electrical engineering coursework.</p>
       </section>
       <section className="section-space prose">
         <h2>Code, context, and verification.</h2>
@@ -132,7 +135,7 @@ export default function About() {
           I can walk through the implementation in conversation.
         </p>
         <Link className="text-link" href="/projects">
-          Explore the work <ArrowUpRight size={16} />
+          See the work
         </Link>
       </section>
     </div>

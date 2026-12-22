@@ -60,39 +60,36 @@ test("all public pages render with canonical metadata and no private contact, pr
   }
 });
 
-test("brand fonts actually render: Space Grotesk for text, Geist Mono for labels",async({page})=>{
+test("the brand font actually renders, expanded for headings",async({page})=>{
   await page.goto('/');
-  const family=(selector:string)=>page.locator(selector).first().evaluate(e=>getComputedStyle(e).fontFamily);
-  expect(await family('h1')).toMatch(/Space Grotesk/);
-  expect(await family('.intro-copy')).toMatch(/Space Grotesk/);
-  expect(await family('.client-proof')).toMatch(/Space Grotesk/);
-  expect(await family('.delivery p')).toMatch(/Space Grotesk/);
-  expect(await family('.eyebrow')).toMatch(/Geist Mono/);
-  expect(await family('.delivery .eyebrow')).toMatch(/Geist Mono/);
+  for(const selector of ['h1','.intro-copy','.me-copy p','.rest-verb']){
+    expect(await page.locator(selector).first().evaluate(e=>getComputedStyle(e).fontFamily),selector).toMatch(/Archivo/);
+  }
+  expect(parseFloat(await page.locator('h1').evaluate(e=>getComputedStyle(e).fontStretch))).toBeGreaterThan(110);
   const loaded=await page.evaluate(async()=>{
     await document.fonts.ready;
     return [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replace(/["']/g,''));
   });
-  expect(loaded,'loaded font faces').toContain('Space Grotesk');
-  expect(loaded,'loaded font faces').toContain('Geist Mono');
+  expect(loaded,'loaded font faces').toContain('Archivo');
 });
 
-test("first screen identifies Mali, roles, resume, and contact; client work leads",async({page})=>{
+test("first screen identifies Mali, role, resume, and contact; client work leads",async({page})=>{
   await page.goto('/');
   const intro=page.locator('.intro');
-  await expect(intro.getByRole('heading',{level:1})).toHaveText('Mali Franzese.');
-  await expect(intro.getByText('Full-stack / Applied AI')).toBeInViewport();
+  await expect(intro.getByRole('heading',{level:1})).toHaveText('Mali Franzese');
+  await expect(intro.getByText('Full-stack and applied AI engineer.')).toBeInViewport();
   await expect(intro.getByText('I build software from first demo to handoff.')).toBeInViewport();
   await expect(intro.getByRole('link',{name:'LinkedIn',exact:true})).toBeInViewport();
   await expect(intro.getByRole('link',{name:'Resume',exact:true})).toBeInViewport();
   await expect(intro).toContainText('Allied Yacht Transport');
   await expect(intro.getByRole('link',{name:'View handoff'})).toHaveAttribute('href',yacht);
-  const rows=page.locator('#selected-work a');
-  await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toHaveAttribute('href',yacht);
-  await expect(rows.first()).toContainText('Handed off');
-  await expect(rows.first()).toBeInViewport();
-  await expect(rows.last()).toHaveAttribute('href','/projects/ai-voice-receptionist');
+  const bench=page.locator('#selected-work article');
+  await expect(bench).toHaveCount(3);
+  await expect(bench.first().getByRole('link')).toHaveAttribute('href',yacht);
+  await expect(page.locator('.rest li a').first()).toHaveAttribute('href','/projects/ai-voice-receptionist');
+  await expect(page.locator('.me img')).toHaveAttribute('alt',/Mali Franzese/);
+  // The name must fit its line at every width.
+  expect(await page.locator('h1').evaluate(e=>e.getBoundingClientRect().left>=0&&e.scrollWidth<=e.clientWidth+1)).toBe(true);
 });
 
 test("about heading keeps its word space at every width",async({page})=>{
@@ -126,7 +123,8 @@ test("navigation, filters, archive, and case-study structure are usable",async({
 test("education is pending, dates are right, and the resume is downloadable",async({page,request})=>{
   await page.goto('/resume');
   const main=page.locator('main');
-  await expect(main).toContainText('Information Assurance, in progress.');
+  await expect(main).toContainText('B.S. Computer Science, in progress.');
+  await expect(main).not.toContainText(/Cybersecurity/i);
   await expect(main).not.toContainText(/expected\s+\w+\s+20\d\d/i);
   await expect(main).toContainText('Sep 2018 - Apr 2019');
   await expect(main).toContainText('Flutter');
@@ -155,8 +153,8 @@ test("primary content remains visible without JavaScript",async({browser})=>{
   const context=await browser.newContext({javaScriptEnabled:false});
   const page=await context.newPage();
   await page.goto(process.env.BASE_URL||'http://localhost:3001');
-  await expect(page.getByRole('heading',{name:'yachttransport.ai',exact:true})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Mali Franzese.',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Lift the glass on a client delivery',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Mali Franzese',exact:true})).toBeVisible();
   await context.close();
   const mobile=await browser.newContext({javaScriptEnabled:false,viewport:{width:400,height:860}});
   const mobilePage=await mobile.newPage();
@@ -186,7 +184,7 @@ test("motion: the static home leads to a reversible glass lift without script er
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.goto('/');
-  await expect(page.locator('main canvas, .showcase, .hero-canvas')).toHaveCount(0);
+  await expect(page.locator('.hero canvas, .showcase, .hero-canvas')).toHaveCount(0);
   await page.getByRole('link',{name:'View handoff'}).click();
   await expect(page).toHaveURL(/yachttransport-ai$/);
   await expect(page.locator('.model-pieces img')).toHaveCount(7);
@@ -266,23 +264,79 @@ test("isometric stories: each remaining illustrated page mounts one, labels neve
   await context.close();
 });
 
-test("home puts the blocked request beside its limit and links to the interactive story",async({page})=>{
+test("the agent gate refuses by default, answers when allowed, and states its limit",async({page})=>{
   await page.goto('/');
-  await expect(page.locator('main h2')).toHaveText(['Client delivery','A blocked request','More work','About and contact']);
   await expect(page.locator('.iso-viewer, .system-map')).toHaveCount(0);
-  await expect(page.locator('.request')).toContainText('outside an agent’s grant returned nothing');
-  await expect(page.locator('.request')).toContainText('could rewrite the log');
-  await expect(page.locator('.request')).toContainText('predating the linked log');
-  await expect(page.locator('.more-work a')).toHaveCount(1);
-  await expect(page.locator('.more-work a')).toHaveAttribute('href','/projects');
-  await page.getByRole('link',{name:'Token Holder',exact:true}).click();
+  const log=page.locator('.gate-log li');
+  await expect(log).toHaveText(['Nothing asked yet.']);
+  await page.getByRole('button',{name:'Ask for payroll'}).click();
+  await expect(log.first()).toHaveText('Asked for payroll. Got nothing back.');
+  await expect(page.locator('.gate-light')).toHaveAttribute('data-through','false');
+  const payroll=page.getByRole('switch',{name:'Let the agent read payroll'});
+  await payroll.click();
+  await expect(payroll).toHaveAttribute('aria-checked','true');
+  await page.getByRole('button',{name:'Ask for payroll'}).click();
+  await expect(log.first()).toHaveText('Asked for payroll. Got it.');
+  await expect(log.nth(1)).toHaveText('Asked for payroll. Got nothing back.');
+  const copy=page.locator('#selected-work article').nth(1);
+  await expect(copy).toContainText('outside an agent’s grant returned nothing');
+  await expect(copy).toContainText('could rewrite it');
+  await page.getByRole('link',{name:'Read about Token Holder',exact:true}).click();
   await expect(page.locator('.iso-story .story-now')).toContainText('An AI agent asks for some data');
   await page.getByRole('button',{name:/^Go to step 2/}).click();
   await expect(page.locator('.story-now')).toContainText('scoped grant');
   await expect(page.locator('.story-title')).toHaveText('It gets a scoped grant');
 });
 
-test("hero art clears the copy and the first mobile client row fits at 390 by 844",async({page})=>{
+test("the lever lifts the glass and separates the layers, and lowers them again",async({page})=>{
+  await page.goto('/');
+  const lever=page.getByRole('slider',{name:'Lift the glass'});
+  const shift=(selector:string)=>page.locator(`.lever-model ${selector}`).first().evaluate(e=>new DOMMatrix(getComputedStyle(e).transform).m42/e.getBoundingClientRect().height);
+  await expect(lever).toHaveAttribute('aria-valuetext','Closed');
+  const closed=await shift('.model-hood');
+  await lever.focus();
+  await page.keyboard.press('End');
+  await expect(lever).toHaveAttribute('aria-valuetext','5 of 5 layers showing');
+  await expect.poll(()=>shift('.model-plate[src$="voice.webp"]')).toBeCloseTo(-870/1720,2);
+  expect(await shift('.model-hood')).toBeLessThan(closed);
+  await page.keyboard.press('Home');
+  await expect.poll(()=>shift('.model-plate[src$="voice.webp"]')).toBeCloseTo(0,2);
+  await expect(page.locator('.lever-layers strong')).toHaveText(labels);
+});
+
+test("the joystick swallows buildings by keyboard and by tap, and the city can be put back",async({page})=>{
+  test.setTimeout(90000); // the toy slows down with the frame rate on a loaded machine
+  await page.goto('/');
+  const status=page.locator('.city-controls p');
+  const eaten=async()=>Number((await status.innerText()).match(/^(\d+) of 94/)?.[1]??NaN);
+  expect(await eaten()).toBe(0);
+  const stick=page.getByRole('button',{name:/^Joystick/});
+  await stick.focus();
+  await page.keyboard.down('ArrowRight');
+  await expect.poll(eaten,{timeout:30000}).toBeGreaterThan(2);
+  await page.keyboard.up('ArrowRight');
+  await page.getByRole('button',{name:'Put the city back'}).click();
+  expect(await eaten()).toBe(0);
+  const canvas=page.locator('.city-toy canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const box=(await canvas.boundingBox())!;
+  await canvas.click({position:{x:box.width*.6,y:box.height*.6}});
+  await expect.poll(eaten,{timeout:30000}).toBeGreaterThan(2);
+  // It stops by itself once it reaches the tap.
+  let settled=-1;
+  await expect.poll(async()=>{const now=await eaten();const same=now===settled;settled=now;return same;},{timeout:30000,intervals:[1500]}).toBe(true);
+  await page.waitForTimeout(1200);
+  expect(await eaten()).toBe(settled);
+});
+
+test("the clips answer byte ranges, which Safari needs to play them",async({request})=>{
+  const response=await request.get('/images/glass/case-gate.mp4',{headers:{Range:'bytes=0-1'}});
+  expect(response.status()).toBe(206);
+  expect(response.headers()['content-range']).toMatch(/^bytes 0-1\/\d+$/);
+  expect((await response.body()).length).toBe(2);
+});
+
+test("hero art clears the copy and his photo already shows below it",async({page})=>{
   const mobile=page.viewportSize()!.width<700;
   await page.setViewportSize(mobile?{width:390,height:844}:{width:1440,height:900});
   await page.goto('/');
@@ -292,7 +346,7 @@ test("hero art clears the copy and the first mobile client row fits at 390 by 84
   const image=(await picture.boundingBox())!;
   const copy=(await page.locator('.intro-detail').boundingBox())!;
   expect(mobile?copy.y+copy.height:copy.x+copy.width).toBeLessThanOrEqual((mobile?image.y:image.x)+1);
-  await expect(page.locator('.delivery').first()).toBeInViewport({ratio:1});
+  await expect(page.locator('.me img')).toBeInViewport({ratio:.1});
 });
 
 test("isometric scene: hovering a block highlights it and shows its description",async({page})=>{

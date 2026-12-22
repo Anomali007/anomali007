@@ -115,7 +115,7 @@ GitHub's own contribution graph further down this page is the unedited version.
 
 - Building **The MASS Lab**, an independent engineering practice and product studio.
 - **Co-Founder & CTO at Beat The Odds**, architecture and delivery, since 2022.
-- **B.S. Cybersecurity and Information Assurance at Western Governors University**, in progress.
+- **B.S. Computer Science at Western Governors University**, in progress.
 - Going deeper in **Rust**, across the Token Holder and Clawnoly desktop cores.
 - Path so far: one year of electrical engineering at Arizona State, Hack Reactor in 2018, The MASS Lab from 2019, Python APIs on AWS at Inter-Con, then Beat The Odds from 2022.
 

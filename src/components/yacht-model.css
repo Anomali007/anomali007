@@ -14,7 +14,7 @@
 }
 .lift-heading h1 {
   font-size: clamp(38px, 4.1vw, 64px);
-  letter-spacing: -.045em;
+  letter-spacing: -.025em;
   font-weight: 650;
   margin-block: .24em;
 }
@@ -43,7 +43,7 @@
 }
 .model-steps li::before {
   content: counter(plate, decimal-leading-zero);
-  font: 500 clamp(16px, 1.4vw, 22px)/1.35 var(--font-code), monospace;
+  font: 600 clamp(16px, 1.4vw, 22px)/1.35 var(--font-body), sans-serif;
   grid-row: span 2;
 }
 .model-steps h2 {

@@ -11,7 +11,7 @@ export const siteConfig = {
   url: "https://malifranzese.com",
   github: "https://github.com/Anomali007",
   linkedin: "https://www.linkedin.com/in/malifranzese",
-  ogImage: "/opengraph-image",
+  ogImage: "/og.jpg",
 };
 export const personId = `${siteConfig.url}/#person`;
 export const navLinks = [

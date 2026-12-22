@@ -48,7 +48,7 @@ export function IsoStory({
 
   return (
     <figure
-      className="iso-scene iso-story"
+      className="night iso-scene iso-story"
       data-playing={playing ? "true" : "false"}
       onMouseEnter={() => hold(true)}
       onMouseLeave={() => hold(false)}

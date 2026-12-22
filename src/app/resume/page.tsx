@@ -10,10 +10,10 @@ export default function Resume() {
     <div className="wrap reading-page">
       <article className="resume-sheet">
         <header>
-          <p className="eyebrow">Full-stack / Forward-deployed / Applied AI</p>
+          <p className="eyebrow">Full-stack, forward-deployed and applied AI engineer</p>
           <h1>Mali Franzese</h1>
           <p>
-            Central Texas / Open to remote work
+            Central Texas, open to remote work
           </p>
           <div className="resume-contact">
             <a href={siteConfig.linkedin}>linkedin.com/in/malifranzese</a>
@@ -146,8 +146,8 @@ export default function Resume() {
         <section>
           <h2>Education</h2>
           <p>
-            <strong>Western Governors University:</strong> B.S. Cybersecurity
-            &amp; Information Assurance, in progress.
+            <strong>Western Governors University:</strong> B.S. Computer
+            Science, in progress.
           </p>
           <p>
             <strong>Hack Reactor:</strong> Advanced Software Engineering

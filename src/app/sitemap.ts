@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/constants";
 import { projects } from "@/content/projects";
+export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "",
@@ -11,6 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...projects.map((p) => `/projects/${p.slug}`),
   ].map((path) => ({
     url: `${siteConfig.url}${path}`,
-    lastModified: "2026-09-12",
+    lastModified: "2026-12-22",
   }));
 }

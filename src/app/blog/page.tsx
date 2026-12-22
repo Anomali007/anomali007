@@ -10,8 +10,7 @@ export default function Notes() {
   return (
     <div className="wrap reading-page">
       <header className="page-heading">
-        <p className="eyebrow">Engineering notes</p>
-        <h1>Decisions behind the software.</h1>
+        <h1>Decisions behind the software</h1>
         <p className="lede">
           Specific implementation choices, with the evidence and limits
           alongside them.

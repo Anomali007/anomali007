@@ -12,7 +12,7 @@ export function FlowPlate({
 }) {
   const id = `flow-${index}`;
   return (
-    <figure className="flow-plate" aria-labelledby={id}>
+    <figure className="night flow-plate" aria-labelledby={id}>
       <figcaption className="plate-bar">
         <span id={id}>
           Fig. {String(index).padStart(2, "0")} / {title}

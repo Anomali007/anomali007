@@ -46,7 +46,7 @@ export function Nav() {
             </Link>
           ))}
           <a className="nav-contact" href={siteConfig.linkedin}>
-            LinkedIn <ArrowUpRight size={16} />
+            LinkedIn
           </a>
         </div>
         <button

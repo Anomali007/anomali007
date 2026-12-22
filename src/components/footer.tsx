@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="wrap footer-row">
         <p>
-          <MFMark size={22} /> Mali Franzese <span>/ Central Texas</span>
+          <MFMark size={22} /> Mali Franzese <span>Central Texas</span>
         </p>
         <nav aria-label="Footer navigation">
           <a href={siteConfig.github}>GitHub</a>

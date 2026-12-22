@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { siteConfig, personId } from "@/lib/constants";
 import "./globals.css";
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+// One family, two widths: expanded for names and headings, like lettering on
+// equipment, and normal for reading.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  display: "swap",
-});
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 export const metadata: Metadata = {
@@ -57,6 +55,7 @@ export default function RootLayout({
     name: siteConfig.name,
     alternateName: siteConfig.handle,
     url: siteConfig.url,
+    image: `${siteConfig.url}/images/mali-franzese.webp`,
     homeLocation: { "@type": "Place", name: "Central Texas" },
     jobTitle: "Full-Stack Engineer",
     worksFor: {
@@ -66,7 +65,7 @@ export default function RootLayout({
       url: "https://themasslab.com",
     },
     description:
-      "Full-stack engineer building applications and tools for AI agents. B.S. Cybersecurity & Information Assurance at WGU in progress.",
+      "Full-stack engineer building applications and tools for AI agents. B.S. Computer Science at WGU in progress.",
     sameAs: [siteConfig.github, siteConfig.linkedin],
     alumniOf: { "@type": "EducationalOrganization", name: "Hack Reactor" },
     affiliation: {
@@ -89,7 +88,7 @@ export default function RootLayout({
     // silently fell back to the system font.
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${geistMono.variable}`}
+      className={archivo.variable}
     >
       <body>
         <script
