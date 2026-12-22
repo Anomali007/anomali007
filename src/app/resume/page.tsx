@@ -147,7 +147,7 @@ export default function Resume() {
           <h2>Education</h2>
           <p>
             <strong>Western Governors University:</strong> B.S. Cybersecurity
-            &amp; Information Assurance, in progress, expected Dec 2026.
+            &amp; Information Assurance, in progress.
           </p>
           <p>
             <strong>Hack Reactor:</strong> Advanced Software Engineering

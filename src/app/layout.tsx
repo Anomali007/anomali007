@@ -66,7 +66,7 @@ export default function RootLayout({
       url: "https://themasslab.com",
     },
     description:
-      "Full-stack engineer building applications and tools for AI agents. B.S. Cybersecurity & Information Assurance at WGU in progress, expected Dec 2026.",
+      "Full-stack engineer building applications and tools for AI agents. B.S. Cybersecurity & Information Assurance at WGU in progress.",
     sameAs: [siteConfig.github, siteConfig.linkedin],
     alumniOf: { "@type": "EducationalOrganization", name: "Hack Reactor" },
     affiliation: {

@@ -117,7 +117,7 @@ export default function About() {
       <section className="education">
         <p className="eyebrow">Education</p>
         <h2>B.S. Cybersecurity &amp; Information Assurance</h2>
-        <p>Western Governors University / In progress, expected Dec 2026</p>
+        <p>Western Governors University / In progress</p>
         <p>
           Hack Reactor / Advanced Software Engineering Immersive
           / Sep 2018 - Apr 2019

@@ -25,7 +25,7 @@ test("claim, contact, and private-code guards reject their negative controls",()
   expect(retiredClaim.test("Repository activity: 1,400+ commits")).toBe(false);
   expect(goLanguage.test("WHAT COULD SILENTLY GO WRONG / what could go wrong")).toBe(false);
   expect(privateContact.test("Mali Franzese / TypeScript")).toBe(false);
-  expect(retiredClaim.test("B.S. in progress, expected Dec 2026")).toBe(false);
+  expect(retiredClaim.test("B.S. in progress")).toBe(false);
   expect(privateCode.test("A test proves a tampered audit row is detected.")).toBe(false);
   expect(oldProductName.test("FORMERLY MASS LEAD CONNECT")).toBe(false);
 });
@@ -126,7 +126,8 @@ test("navigation, filters, archive, and case-study structure are usable",async({
 test("education is pending, dates are right, and the resume is downloadable",async({page,request})=>{
   await page.goto('/resume');
   const main=page.locator('main');
-  await expect(main).toContainText('in progress, expected Dec 2026');
+  await expect(main).toContainText('Information Assurance, in progress.');
+  await expect(main).not.toContainText(/expected\s+\w+\s+20\d\d/i);
   await expect(main).toContainText('Sep 2018 - Apr 2019');
   await expect(main).toContainText('Flutter');
   await expect(main).toContainText('FastAPI');
