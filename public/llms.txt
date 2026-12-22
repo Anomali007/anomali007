@@ -8,11 +8,11 @@ B.S. Cybersecurity & Information Assurance at Western Governors University is in
 The MASS Lab engineering work dates from 2019; company formation in 2017 is separate. Mali has been Co-Founder and CTO of Beat The Odds, a real-money fantasy sports product, since January 2024.
 
 ## Work
-- [yachttransport.ai](https://anomali007.com/projects/yachttransport-ai): client work for Allied Yacht Transport; lead architect of the quoting and booking platform.
-- [KnowMessenger](https://anomali007.com/projects/knowmessenger): shared inventory for account export and deletion.
-- [Token Holder](https://anomali007.com/projects/token-holder): access control and an audit trail for AI agents.
-- [MASS Lab Connect](https://anomali007.com/projects/mass-lead-connect): structured interview assembly with attributed findings and human causal judgment.
-- [All work](https://anomali007.com/projects)
-- [About](https://anomali007.com/about)
-- [Resume](https://anomali007.com/resume)
+- [yachttransport.ai](https://malifranzese.com/projects/yachttransport-ai): client work for Allied Yacht Transport; lead architect of the quoting and booking platform.
+- [KnowMessenger](https://malifranzese.com/projects/knowmessenger): shared inventory for account export and deletion.
+- [Token Holder](https://malifranzese.com/projects/token-holder): access control and an audit trail for AI agents.
+- [MASS Lab Connect](https://malifranzese.com/projects/mass-lead-connect): structured interview assembly with attributed findings and human causal judgment.
+- [All work](https://malifranzese.com/projects)
+- [About](https://malifranzese.com/about)
+- [Resume](https://malifranzese.com/resume)
 - [LinkedIn](https://www.linkedin.com/in/malifranzese)

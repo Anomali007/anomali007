@@ -8,7 +8,7 @@ export const siteConfig = {
   title: "Mali Franzese | Full-Stack & Applied AI Engineer",
   description:
     "Mali Franzese is a full-stack and applied AI engineer in Central Texas. Explore client software from the first demo to handoff.",
-  url: "https://anomali007.com",
+  url: "https://malifranzese.com",
   github: "https://github.com/Anomali007",
   linkedin: "https://www.linkedin.com/in/malifranzese",
   ogImage: "/opengraph-image",

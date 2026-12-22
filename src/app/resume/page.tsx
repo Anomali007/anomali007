@@ -18,7 +18,7 @@ export default function Resume() {
           <div className="resume-contact">
             <a href={siteConfig.linkedin}>linkedin.com/in/malifranzese</a>
             <a href={siteConfig.github}>github.com/Anomali007</a>
-            <a href={siteConfig.url}>anomali007.com</a>
+            <a href={siteConfig.url}>malifranzese.com</a>
           </div>
           <div className="actions no-print">
             <a

@@ -45,7 +45,7 @@ export default function Image() {
             fontSize: 24,
           }}
         >
-          Central Texas / anomali007.com
+          Central Texas / malifranzese.com
         </div>
       </div>
     ),

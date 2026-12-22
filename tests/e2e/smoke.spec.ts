@@ -40,7 +40,7 @@ test("all public pages render with canonical metadata and no private contact, pr
     expect(response?.status(),path).toBe(200);
     await expect(page.locator('main')).toHaveCount(1);
     await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://anomali007.com${path==="/"?"":path}`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://malifranzese.com${path==="/"?"":path}`);
     const html=await response!.text();
     expect(html,path).not.toMatch(city);
     await expect(page.locator('header .mf-mark')).toHaveCount(1);

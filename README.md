@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://anomali007.com"><img alt="site: anomali007.com" src="https://img.shields.io/badge/site-anomali007.com-F59E0B?style=flat-square&labelColor=1F2328"></a>
+  <a href="https://malifranzese.com"><img alt="site: malifranzese.com" src="https://img.shields.io/badge/site-malifranzese.com-F59E0B?style=flat-square&labelColor=1F2328"></a>
   <a href="https://themasslab.com"><img alt="practice: themasslab.com" src="https://img.shields.io/badge/practice-themasslab.com-F59E0B?style=flat-square&labelColor=1F2328"></a>
   <a href="https://www.linkedin.com/in/malifranzese"><img alt="linkedin: malifranzese" src="https://img.shields.io/badge/linkedin-malifranzese-F59E0B?style=flat-square&labelColor=1F2328"></a>
 </p>
@@ -125,6 +125,6 @@ GitHub's own contribution graph further down this page is the unedited version.
 
 > [!NOTE]
 > Available for platform builds and senior engineering work.
-> Reach me through **[anomali007.com](https://anomali007.com)** or **[linkedin.com/in/malifranzese](https://www.linkedin.com/in/malifranzese)**.
+> Reach me through **[malifranzese.com](https://malifranzese.com)** or **[linkedin.com/in/malifranzese](https://www.linkedin.com/in/malifranzese)**.
 
 <sub><b>A note on the name.</b> "Anomali007" is a handle, a play on Mali, and has been mine for years. It has nothing to do with Anomali Incorporated, the cybersecurity company, and I am not affiliated with them. I am also not related to Michael Franzese or Sonny Franzese, who dominate search results for the surname.</sub>
