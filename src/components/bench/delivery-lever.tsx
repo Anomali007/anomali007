@@ -27,7 +27,7 @@ export function DeliveryLever() {
   const [lift, setLift] = useState(0);
   const shown = layers.filter(([, , at]) => lift >= at).length;
   return (
-    <div className="panel night lever">
+    <div className="lever">
       <div className="lever-model" style={{ "--lift": lift / 100 } as CSSProperties}>
         <Image className="model-base" src={source("base")} alt="A model yacht on five brass plates under a glass hood." width={1280} height={1720} />
         {plates.map(([name, distance], index) => (

@@ -24,15 +24,20 @@ export function AgentGate() {
   };
 
   return (
-    <div className="panel night gate">
-      <div className="gate-beam" aria-hidden="true">
-        <span className="gate-end">Agent</span>
-        <span className="gate-track">
+    <>
+      <div className="gate-scene" data-open={last?.allowed ?? false} aria-hidden="true">
+        <div className="gate-art">
+          {(["closed", "open"] as const).map((state) => (
+            <picture key={state} className={state}>
+              <source media="(max-width: 760px)" srcSet={`/images/room/gate-${state}-small.webp`} />
+              { }
+              <img src={`/images/room/gate-${state}.webp`} alt="" width={2200} height={1238} loading="lazy" draggable={false} />
+            </picture>
+          ))}
           {last && <i key={last.key} className="gate-light" data-through={last.allowed} />}
-          <b data-open={last?.allowed ?? false} />
-        </span>
-        <span className="gate-end">{last ? last.name : "Records"}</span>
+        </div>
       </div>
+      <div className="gate">
       <ul className="gate-rows">
         {records.map(([id, name]) => (
           <li key={id}>
@@ -64,6 +69,7 @@ export function AgentGate() {
           ))}
         </ol>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

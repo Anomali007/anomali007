@@ -1,0 +1,314 @@
+/* The first screen. */
+.night-room {
+  position: relative;
+  /* never closer to square than 5:3, or the models would slide under the words */
+  height: min(100vh - 75px, 60vw);
+  height: min(100svh - 75px, 60vw);
+  min-height: 540px;
+  overflow: hidden;
+  background: #0b0f0c;
+  --lift: 0;
+  --look: 0;
+}
+.room-view {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.room-view > picture,
+.room-night,
+.room-morning,
+.room-3d,
+.room-air {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.room-night,
+.room-morning {
+  object-fit: cover;
+  object-position: 100% 62%;
+}
+.room-morning {
+  display: none;
+}
+.night-room[data-gl="false"] .room-morning {
+  display: block;
+  opacity: var(--lift);
+}
+.room-3d,
+.room-air,
+.room-view::after {
+  z-index: 1; /* over the plain pictures, under the things you can press */
+}
+.room-3d {
+  visibility: hidden;
+}
+.night-room[data-gl="true"] .room-3d {
+  visibility: visible;
+}
+.room-air {
+  pointer-events: none;
+}
+/* the wall behind the words, so they read at night and in the morning */
+.room-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(8 14 10 / .74), rgb(8 14 10 / .62) 30%, transparent 47%);
+}
+
+.night-room .spot,
+.night-room .cord-line,
+.night-room .cord-tag,
+.night-room .close {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+}
+.night-room[data-on="true"] :is(.spot, .cord-line, .cord-tag, .close) {
+  display: block;
+}
+.night-room .spot {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+.night-room .spot span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 4px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: rgb(9 8 6 / .86);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .18s, translate .18s;
+}
+.night-room .spot:hover span,
+.night-room .spot:focus-visible span {
+  opacity: 1;
+  translate: -50% 0;
+}
+.night-room .spot:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.night-room .cord-line {
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(90deg, #6d5630, #f0d8a4 50%, #6d5630);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.night-room .cord-tag {
+  width: 64px;
+  height: 52px;
+  margin: -4px 0 0 -32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  cursor: grab;
+}
+.night-room .cord-tag:active {
+  cursor: grabbing;
+}
+.night-room .cord-tag span {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 30px;
+  margin: 0 auto auto;
+  border-radius: 5px;
+  background: linear-gradient(170deg, #f6dda8, #cf9f55 55%, #9b7030);
+  color: #1b1204;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgb(0 0 0 / .45);
+}
+.night-room .cord-tag:hover span {
+  background: linear-gradient(170deg, #ffecc4, #e0b36a 55%, #ad8140);
+}
+.night-room .cord-tag:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.night-room .close {
+  opacity: 0;
+  pointer-events: none;
+}
+.night-room .close img,
+.night-room .close video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.night-room .close video {
+  opacity: 0;
+  transition: opacity .6s;
+  mask: center / contain no-repeat;
+  -webkit-mask: center / contain no-repeat;
+}
+.night-room .close video[data-ready="true"] {
+  opacity: 1;
+}
+.night-room:not([data-picked="none"]) :is(.spot, .cord-tag) {
+  pointer-events: none;
+}
+.night-room:not([data-picked="none"]) :is(.cord-tag, .cord-line) {
+  opacity: calc(1 - var(--look));
+}
+
+.room-words {
+  position: relative;
+  max-width: none; /* the picture runs the full width, so the words keep to its left wall */
+  z-index: 3;
+  display: grid;
+  height: 100%;
+  align-content: center;
+  pointer-events: none;
+}
+.room-words > * {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.room-words :is(a, button) {
+  pointer-events: auto;
+}
+.night-room .intro {
+  display: block;
+  padding: 0;
+  max-width: min(31vw, 560px);
+  opacity: calc(1 - var(--look) * 1.6);
+}
+.night-room .intro h1 {
+  margin: 0 0 .35em;
+  font-size: clamp(1.95rem, 3.85vw, 4.6rem);
+  font-weight: 680;
+  font-stretch: 122%;
+  letter-spacing: -.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.night-room .intro-copy {
+  max-width: 19ch;
+  font-size: clamp(1.45rem, 2.25vw, 2.2rem);
+  line-height: 1.16;
+  letter-spacing: -.025em;
+}
+.night-room .client-proof {
+  max-width: 37ch;
+  margin-top: 1.05em;
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.night-room .actions {
+  gap: 14px 26px;
+}
+.night-room .handoff-link {
+  margin-top: 1.2em;
+  font-size: 1.0625rem;
+}
+.room-panel {
+  max-width: min(32vw, 560px);
+  opacity: calc(var(--look) * 1.8 - .8);
+  outline: none;
+}
+.room-panel h2 {
+  font-size: clamp(2rem, 3.2vw, 3.3rem);
+  font-stretch: 122%;
+}
+.room-panel p {
+  margin-top: .9em;
+  font-size: clamp(1.0625rem, 1.35vw, 1.3125rem);
+  line-height: 1.45;
+}
+.night-room .plain {
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: var(--brass);
+  text-underline-offset: 6px;
+}
+.night-room .plain:hover {
+  color: var(--brass);
+}
+
+@media (max-width: 900px) {
+  .night-room {
+    height: auto;
+    min-height: 0;
+    padding-bottom: 22px;
+    background: #0b110d;
+  }
+  .room-view {
+    position: relative;
+    inset: auto;
+    height: min(46svh, 100svh - 440px);
+    min-height: 250px;
+    touch-action: pan-y;
+    overflow: hidden;
+  }
+  .room-night,
+  .room-morning {
+    object-position: 42% 62%;
+  }
+  .room-view::after {
+    background: linear-gradient(transparent 74%, #0b110d);
+  }
+  .room-words {
+    height: auto;
+    margin-top: 4px;
+  }
+  .night-room .intro,
+  .room-panel {
+    max-width: none;
+  }
+  .room-panel {
+    align-self: start;
+  }
+  .night-room .intro h1 {
+    font-size: min(10.6vw, 4rem);
+  }
+  .night-room .intro-copy {
+    max-width: none;
+    font-size: clamp(1.25rem, 5.6vw, 1.7rem);
+  }
+  .night-room .client-proof {
+    margin-top: .6em;
+  }
+  .night-room .actions {
+    margin-top: 16px;
+  }
+  .night-room .handoff-link {
+    margin-top: .5em;
+  }
+  .night-room .spot span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-room .spot span {
+    transition: none;
+  }
+}

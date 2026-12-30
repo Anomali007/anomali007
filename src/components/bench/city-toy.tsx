@@ -158,7 +158,7 @@ export function CityToy() {
   };
 
   return (
-    <div className="panel city-toy">
+    <div className="city-toy">
       <canvas
         ref={canvas}
         role="img"

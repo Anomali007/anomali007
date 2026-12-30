@@ -140,7 +140,7 @@ test("education is pending, dates are right, and the resume is downloadable",asy
 test("primary images load without browser exceptions",async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');
-  const images=await page.locator('main img').all();
+  const images=await page.locator('main img:visible').all();
   expect(images.length).toBeGreaterThan(0);
   for(const image of images){
     await image.scrollIntoViewIfNeeded();
@@ -179,12 +179,12 @@ test("retired essays forward to their relevant current pages",async({page})=>{
 });
 
 
-test("motion: the static home leads to a reversible glass lift without script errors",async({page})=>{
+test("motion: the home leads to a reversible glass lift without script errors",async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.goto('/');
-  await expect(page.locator('.hero canvas, .showcase, .hero-canvas')).toHaveCount(0);
+  await expect(page.locator('.showcase, .hero-canvas')).toHaveCount(0);
   await page.getByRole('link',{name:'View handoff'}).click();
   await expect(page).toHaveURL(/yachttransport-ai$/);
   await expect(page.locator('.model-pieces img')).toHaveCount(7);
@@ -336,19 +336,6 @@ test("the clips answer byte ranges, which Safari needs to play them",async({requ
   expect((await response.body()).length).toBe(2);
 });
 
-test("hero art clears the copy and his photo already shows below it",async({page})=>{
-  const mobile=page.viewportSize()!.width<700;
-  await page.setViewportSize(mobile?{width:390,height:844}:{width:1440,height:900});
-  await page.goto('/');
-  await page.evaluate(()=>document.fonts.ready);
-  const picture=page.locator('.shelf .case[data-slot="0"] img');
-  expect(await picture.evaluate((el:HTMLImageElement)=>el.currentSrc)).toContain('case-yacht.webp');
-  const image=(await picture.boundingBox())!;
-  const copy=(await page.locator('.intro-detail').boundingBox())!;
-  expect(mobile?copy.y+copy.height:copy.x+copy.width).toBeLessThanOrEqual((mobile?image.y:image.x)+1);
-  await expect(page.locator('.me img')).toBeInViewport({ratio:.1});
-});
-
 test("isometric scene: hovering a block highlights it and shows its description",async({page})=>{
   test.skip(page.viewportSize()!.width<700,'hover is a desktop interaction');
   await page.goto('/projects/token-holder');
@@ -395,47 +382,6 @@ test("story autoplays on its own while visible, and never under reduced motion",
 
 // 2026-12-20: Mali asked for motion in the hero, so the shelf no longer stays still.
 // It shuffles on a timer, and holds for the pause button and for reduced motion.
-test("the home shelf shuffles its three cases and the caption follows the one in front",async({page})=>{
-  test.setTimeout(60000); // two full hold periods are waited out on purpose
-  await page.goto('/');
-  const stage=page.locator('.shelf.stage');
-  await expect(stage.locator('.case')).toHaveCount(3);
-  await expect(stage).toHaveAttribute('data-front','yacht');
-  await expect(page.locator('[data-sketch], .iso-viewer, .showcase')).toHaveCount(0);
-  await expect(stage).toHaveAttribute('data-front','gate',{timeout:12000});
-  await expect(page.locator('.handoff-link')).toContainText('Token Holder');
-  await expect(page.locator('.handoff-link a')).toHaveAttribute('href','/projects/token-holder');
-  await page.getByRole('button',{name:'Pause the shelf'}).click();
-  const held=(await stage.getAttribute('data-front'))!;
-  await page.waitForTimeout(8300);
-  await expect(stage).toHaveAttribute('data-front',held);
-  await stage.locator('.case[data-slot="0"]').click();
-  await expect(stage).not.toHaveAttribute('data-front',held);
-});
-
-test("the home shelf holds still under reduced motion",async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/');
-  const stage=page.locator('.shelf.stage');
-  await expect(stage).toHaveAttribute('data-front','yacht');
-  await page.waitForTimeout(8300);
-  await expect(stage).toHaveAttribute('data-front','yacht');
-  expect(await stage.evaluate(e=>e.getAnimations({subtree:true}).length)).toBe(0);
-  await expect(stage.locator('video')).toHaveCount(0);
-});
-
-test("the model in front turns: its clip plays, the ones behind wait, and pause stops it",async({page})=>{
-  await page.goto('/');
-  const stage=page.locator('.shelf.stage');
-  const clip=stage.locator('.case[data-slot="0"] video');
-  await expect(clip).toHaveAttribute('data-ready','true',{timeout:15000});
-  const t0=await clip.evaluate((v:HTMLVideoElement)=>v.currentTime);
-  await expect.poll(()=>clip.evaluate((v:HTMLVideoElement)=>v.currentTime),{timeout:5000}).toBeGreaterThan(t0);
-  expect(await stage.locator('.case:not([data-slot="0"]) video').evaluateAll((all:HTMLVideoElement[])=>all.every(v=>v.paused))).toBe(true);
-  await page.getByRole('button',{name:'Pause the shelf'}).click();
-  await expect.poll(()=>stage.locator('video').evaluateAll((all:HTMLVideoElement[])=>all.every(v=>v.paused))).toBe(true);
-});
-
 test("the hero handoff link opens the yacht model",async({page})=>{
   await page.goto('/');
   await page.getByRole('link',{name:'View handoff'}).click();

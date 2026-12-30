@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = process.env.PORT || "3001";
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 
+// PW_CHROMIUM and PW_WEBKIT point at browsers that are already installed, when the matching ones are not.
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -17,11 +18,11 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: { ...devices["Desktop Chrome"], launchOptions: { executablePath: process.env.PW_CHROMIUM } },
     },
     {
       name: "mobile-safari",
-      use: { ...devices["iPhone 14"] },
+      use: { ...devices["iPhone 14"], launchOptions: { executablePath: process.env.PW_WEBKIT } },
     },
   ],
   webServer: process.env.SKIP_WEB_SERVER
