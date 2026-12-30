@@ -232,17 +232,15 @@ export const projects: Project[] = [
     title: "git-tracker",
     emoji: "\u{1F4CA}",
     description:
-      "GitHub Activity Dashboard - tracks commits, PRs, issues, and language stats across repos.",
+      "Finds unfinished work across repos and shows the next step for each. Being rebuilt, private for now.",
     longDescription:
-      "A GitHub Activity Dashboard that tracks commits, PRs, issues, and language stats across repositories. Built as an open-source tool with a live demo deployed.",
+      "The first version was a GitHub activity dashboard, now retired. The new one finds unfinished work across repositories, including work that was never pushed, and shows the next step for each.",
     techStack: ["TypeScript", "GitHub API"],
-    status: "live",
-    category: "opensource",
-    repoUrl: "https://github.com/Anomali007/git-tracker",
+    status: "building",
+    category: "tools",
     highlights: [
-      "Tracks commits, PRs, issues across repos",
-      "Language statistics and breakdowns",
-      "Live demo deployed",
+      "Finds work that exists on only one computer",
+      "One next step per item",
     ],
   },
   {
