@@ -239,17 +239,16 @@ export const projects: Project[] = [
   },
   {
     slug: "git-tracker",
-    title: "git-tracker",
-    category: "opensource",
-    stage: "Open source",
+    title: "GitTracker",
+    category: "tools",
+    stage: "Being rebuilt",
     archived: true,
     description:
-      "A GitHub activity dashboard for commits, pull requests, issues, and language statistics.",
+      "A tool that finds unfinished work across many repositories and shows the next step for each.",
     longDescription:
-      "Built a dashboard over the GitHub API to inspect repository activity, including commits, pull requests, issues, and language statistics. The source is public.",
-    techStack: ["TypeScript", "GitHub API"],
-    repoUrl: "https://github.com/Anomali007/git-tracker",
-    highlights: ["Repository activity views", "GitHub API integration"],
+      "The first version was a GitHub activity dashboard. It is retired. The new one is being built to run on my own Mac, where it can also see work that was never pushed.",
+    techStack: ["TypeScript", "GitHub API", "Git"],
+    highlights: ["Finds work that exists on only one computer", "One next step per item"],
   },
   {
     slug: "blah3",
